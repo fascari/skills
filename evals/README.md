@@ -39,9 +39,16 @@ node evals/run.mjs \
 node evals/run.mjs \
   --agent-cmd 'codex exec --sandbox workspace-write {prompt}' \
   --provider codex --condition both --runs 3
+
+# OpenCode with setup guidance
+node evals/run.mjs \
+  --agent-cmd "opencode run -m \$MODEL --auto {prompt}" \
+  --provider opencode --condition with-setup --runs 1
 ```
 
 `{prompt}` becomes the shell-quoted scenario prompt and the command runs inside a temp copy of the fixture. Condition `without` runs with no skills, condition `with` installs the default skills into that temp project first. The runner starts each temp project with a baseline git commit, because some agent CLIs refuse to run outside a repository. Results land in `evals/results/` (gitignored) with the grader pass count, wall time and one usage number when `--usage-regex` captures it (cost or tokens, your choice).
+
+`with-setup` installs the same default skills and adds a fixture `AGENTS.md` with the pointer block produced by `setup-go-skills`. Use it to measure the skills together with their project-level invocation guidance.
 
 Isolation matters. Your own global instructions and user-level skills load in a normal run and can contaminate the `without` condition. `--setting-sources project` keeps Claude Code to project settings. For Codex, check which user-level skills and `AGENTS.md` apply before trusting a comparison.
 

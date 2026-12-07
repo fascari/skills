@@ -73,4 +73,24 @@ describe('runner', () => {
     assert.match(r.stdout, /would run: testing-table \/ without/);
     assert.match(r.stdout, /would run: testing-table \/ with /);
   });
+
+  it('provides skills and the setup instruction block for with-setup', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'fs-eval-runner-'));
+    const marker = join(dir, 'condition-status');
+    const command = `test -f AGENTS.md && grep -q 'go-skills:start' AGENTS.md && test -f .agents/skills/go-style/SKILL.md; echo $? > '${marker}'`;
+    try {
+      const r = spawnSync('node', [
+        join(EVALS, 'run.mjs'),
+        '--provider', 'opencode',
+        '--condition', 'with-setup',
+        '--scenario', 'testing-table',
+        '--agent-cmd', command,
+      ], { encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(readFileSync(marker, 'utf8').trim(), '0');
+      assert.match(readFileSync(join(EVALS, 'fixtures', 'setup', 'AGENTS.md'), 'utf8'), /go-skills:start/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

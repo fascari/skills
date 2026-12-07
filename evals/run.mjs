@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Live eval runner. For each scenario it copies the fixture project into a temp
-// directory, optionally installs the skills into it, runs YOUR agent command with
-// the scenario prompt, then grades the result with deterministic graders.
+// directory, optionally installs skills and setup guidance into it, runs YOUR
+// agent command with the scenario prompt, then grades the result.
 //
 // It measures quality (grader pass rate), wall time and, when --usage-regex
 // captures one, a usage number (tokens or cost) from the agent output. Running it spends model tokens, so it is never part of `npm test`.
@@ -9,7 +9,7 @@
 // Usage:
 //   node evals/run.mjs --agent-cmd '<your agent command with {prompt}>' \
 //     [--provider claude|codex|copilot|opencode] [--scenario id[,id]] \
-//     [--condition with|without|both] [--usage-regex '<regex with one number group>'] \
+//     [--condition with|with-setup|without|both] [--usage-regex '<regex with one number group>'] \
 //     [--runs 1] [--dry-run]
 //
 //   Claude Code: claude -p {prompt} --setting-sources project --permission-mode acceptEdits \
@@ -83,9 +83,12 @@ for (const scenario of scenarios) {
       git('init', '-q');
       git('add', '-A');
       git('commit', '-q', '-m', 'baseline');
-      if (condition === 'with') {
+      if (condition === 'with' || condition === 'with-setup') {
         const ctx = context({ home: work, cwd: work });
         applyInstall({ providers: [values.provider], scope: 'project', skills: loadCatalog().skills.filter((s) => s.default) }, ctx);
+      }
+      if (condition === 'with-setup') {
+        cpSync(join(ROOT, 'evals', 'fixtures', 'setup', 'AGENTS.md'), join(work, 'AGENTS.md'));
       }
       const started = Date.now();
       const cmd = values['agent-cmd'].replace('{prompt}', quote(scenario.prompt));
