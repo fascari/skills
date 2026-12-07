@@ -1,13 +1,15 @@
 ---
 name: go-review
-description: Review a Go change against the go-* skills. Load when asked to review a Go diff, branch or pull request for style, tests, errors, concurrency and design. Run it in a fresh-context subagent, with the gates run first.
+description: Standards pass for Go code against the go-* skills: style, tests, errors, concurrency and design. Load from review-change when a diff contains Go, or when asked for a Go-only standards review. Run it in a fresh-context subagent, after the gates.
 ---
 
 # Go review
 
 One review pass over a Go diff against the project's written rules and the `go-*` skills. It reports findings and fixes nothing. It costs one model call, so run the gates first and spend judgment only on what a command cannot decide.
 
-Use a fresh context: start a generic subagent (or a new session) with this skill, the diff and the acceptance criteria. A fork shares the author's reasoning and defeats the point.
+Inside `review-change`, run only steps 3 to 5 on the diff and check results it hands you, and return blockers and suggestions without a verdict. Run every step only for a standalone Go review.
+
+For a standalone review, use a fresh context: start a generic subagent (or a new session) with this skill, the diff and the acceptance criteria. A fork shares the author's reasoning and defeats the point.
 
 ## Steps
 

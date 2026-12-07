@@ -1,12 +1,52 @@
 {
   "skills": [
     {
+      "name": "clarify-task",
+      "group": "engineering",
+      "path": "skills/engineering/clarify-task",
+      "default": true,
+      "invocation": "user",
+      "description": "Clarify an ambiguous ticket, feature or design before implementation. Read the project first, then resolve decisions about behavior, scope, verification and test points with the user."
+    },
+    {
       "name": "codebase-design",
       "group": "engineering",
       "path": "skills/engineering/codebase-design",
       "default": true,
       "invocation": "model",
       "description": "Language-agnostic design judgment for modules and interfaces. Load when designing a module or interface, deciding whether to split or extract code, writing interface comments, or reviewing a design for depth, entanglement or shallow wrappers."
+    },
+    {
+      "name": "implement-task",
+      "group": "engineering",
+      "path": "skills/engineering/implement-task",
+      "default": true,
+      "invocation": "user",
+      "description": "Implement a clear ticket, accepted plan increment or agreed behavior. Follow the project's rules, build test-first at agreed test points, run the project's checks, and hand the diff to a fresh-context review."
+    },
+    {
+      "name": "plan-delivery",
+      "group": "engineering",
+      "path": "skills/engineering/plan-delivery",
+      "default": true,
+      "invocation": "user",
+      "description": "Plan a large feature or multi-session change from agreed requirements. Define acceptance criteria and test points, then split the work into independently verifiable increments with real dependencies."
+    },
+    {
+      "name": "review-change",
+      "group": "engineering",
+      "path": "skills/engineering/review-change",
+      "default": true,
+      "invocation": "model",
+      "description": "Review a diff, branch or pull request in any language on two axes, requirements and standards, using fresh-context reviewers. Load when asked to review changes or a PR. Uses go-review for the standards of Go code."
+    },
+    {
+      "name": "remove-ai-tells",
+      "group": "general",
+      "path": "skills/general/remove-ai-tells",
+      "default": true,
+      "invocation": "model",
+      "description": "Remove the marks of AI-generated text from a draft: stock words, em dashes, semicolons, emojis, choppy short sentences, decorative formatting and chatbot phrasing. Load when asked to clean up, humanize or de-AI a text, or before publishing a doc, ticket, commit body or PR description."
     },
     {
       "name": "go-concurrency",
@@ -54,7 +94,7 @@
       "path": "skills/go/go-review",
       "default": true,
       "invocation": "model",
-      "description": "Review a Go change against the go-* skills. Load when asked to review a Go diff, branch or pull request for style, tests, errors, concurrency and design. Run it in a fresh-context subagent, with the gates run first."
+      "description": "Standards pass for Go code against the go-* skills: style, tests, errors, concurrency and design. Load from review-change when a diff contains Go, or when asked for a Go-only standards review. Run it in a fresh-context subagent, after the gates."
     },
     {
       "name": "go-service-architecture",

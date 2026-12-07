@@ -35,7 +35,7 @@ Go version: <from go.mod>. Check command: <the project's real command>.
 - Goroutines, channels, locks or context cancellation: load `go-concurrency`.
 - Adding, moving or splitting packages or files: load `go-design`.
 - After changes: run the `go-gates` check before reporting done.
-- Review: run `go-review` in a fresh-context subagent.
+- Review: run `review-change`; it uses `go-review` for Go standards.
 <!-- go-skills:end -->
 ```
 

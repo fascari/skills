@@ -15,10 +15,15 @@ The skills are small on purpose. Each description is at most 300 characters and 
 | `go-modern` | replacing legacy idioms with what the project's Go version allows |
 | `go-design` | package and file boundaries, naming packages, dependency direction |
 | `go-gates` | running format, vet, lint, style greps and tests on a change |
-| `go-review` | reviewing a Go diff in a fresh context, after the gates |
+| `go-review` | the Go standards pass inside `review-change`, or a Go-only review |
 | `setup-go-skills` | once per repo; you invoke it, the agent never does |
 | `go-service-architecture` | opt-in: a layered HTTP service layout, only where the project uses it |
 | `codebase-design` | language-agnostic module and interface design |
+| `clarify-task` | resolve decisions that block an ambiguous task |
+| `plan-delivery` | plan and split work that spans multiple sessions |
+| `implement-task` | implement a clear ticket or accepted plan with the project's checks |
+| `review-change` | review a diff against the task and the project's standards |
+| `remove-ai-tells` | strip AI writing marks (stock words, em dashes, emojis, chatbot phrasing) from a draft |
 
 `go-service-architecture` is not installed by default because it prescribes one specific layout. Name it to install it.
 
@@ -41,11 +46,19 @@ npx github:fascari/skills add --provider copilot --scope project --dry-run
 
 There is deliberately no default provider. You choose which tools get touched, and `--all-providers` is an explicit opt-in.
 
-Then run `/setup-go-skills` once in each repository. It writes a short pointer block into `AGENTS.md` or `CLAUDE.md` so the agent loads the right skill for each kind of change.
+In a Go project, you can run `/setup-go-skills` once to add a short pointer block
+to `AGENTS.md` or `CLAUDE.md` so the agent loads the right Go skill for each
+kind of change.
 
 ### Other installers
 
 The layout (`skills/<group>/<name>/SKILL.md`) also works with generic installers such as `npx skills add fascari/skills`. Those copy only skill folders. Check that the scripts in `go-gates` and `go-service-architecture` kept their executable bit, or run them with `bash`.
+
+## Start a task
+
+Pick the entry point by how much you already know about the task. Invoke `implement-task` with a clear ticket, `clarify-task` when the expected behavior is still open, and `plan-delivery` when the work spans several sessions. Each run ends in `review-change`, and nothing is committed until you do it.
+
+The flow needs no per-repo setup or tracker. It follows the project's own rules and checks in any language, and adds the `go-*` skills when the change is in Go. [The task flow](docs/flow.md) shows how the steps connect.
 
 ## Commands
 
@@ -74,9 +87,9 @@ What the installer guarantees:
 
 ## How the skills are built
 
-- One responsibility per skill, with the invocation choice made on purpose: `setup-go-skills` is user-invoked only (`disable-model-invocation`, and a Codex policy file), everything else is reachable by the agent.
+- One responsibility per skill. `setup-go-skills`, `clarify-task`, `plan-delivery` and `implement-task` are user-invoked. The other skills are reachable by the agent.
 - Rules a linter can enforce live in `go-gates` and in `golangci.example.yml`, not in prompts.
-- Review is a skill run by a generic subagent in a fresh context. The repository defines no custom agents, so every provider gets the same behavior.
+- Review can use a generic reviewer in a fresh context where the provider and the user's instructions allow it. The repository defines no custom agents.
 
 ## Development
 

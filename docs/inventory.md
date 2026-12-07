@@ -78,6 +78,11 @@ bare integer primary keys in tests, ticket ids in test names.
 | `go-review` | `skills/go/` | yes |
 | `go-service-architecture` | `skills/go/` | no, opt-in profile |
 | `codebase-design` | `skills/engineering/` | yes |
+| `clarify-task` | `skills/engineering/` | yes, user-invoked |
+| `plan-delivery` | `skills/engineering/` | yes, user-invoked |
+| `implement-task` | `skills/engineering/` | yes, user-invoked |
+| `review-change` | `skills/engineering/` | yes |
+| `remove-ai-tells` | `skills/general/` | yes |
 
 Budget per skill: description of 300 characters or fewer, `SKILL.md` of about 5 KB
 or less, everything else in `references/`.

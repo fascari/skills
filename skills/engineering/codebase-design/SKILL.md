@@ -62,7 +62,7 @@ get(key) -> (Item, Error)
 
 ## Design first, then test
 
-The unit of development is a design unit: a function, a type or a small set of related operations. Design the types, boundaries and contract, implement tens to a few hundred lines, write comprehensive tests, then refactor from what both revealed. Tests validate the design; they do not replace it. Writing test by test with no upfront design produces tactical code faster than refactoring can repair it. Tests first is fine when the design is already clear, such as a known pattern, a small fix or a bug reproduction.
+The unit of development is a design unit: a function, a type or a small set of related operations. Design the types, boundaries and contract, implement tens to a few hundred lines, write comprehensive tests, then refactor from what both revealed. Tests validate the design but do not replace it. Writing test by test with no upfront design produces tactical code faster than refactoring can repair it. Tests first is fine once the design is clear, such as a known pattern, a small fix, a bug reproduction, or test points whose interface and contract were agreed beforehand, as `implement-task` requires.
 
 ## Balance every tradeoff
 

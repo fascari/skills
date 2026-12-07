@@ -15,6 +15,9 @@ The skills in this repository paraphrase published guidance. No passage is copie
 | Go wiki: Test Comments, Identify the Input | The Go Authors | `go-testing` | Not checked; paraphrased, no text copied |
 | Unit Testing Principles, Practices, and Patterns | Vladimir Khorikov | `go-testing` | Book; ideas cited, no text copied |
 | Test Driven Development: By Example, and "How deep are your unit tests?" | Kent Beck | `go-testing` | Book and forum answer; ideas cited, no text copied |
+| [AI Skills for Real Engineers](https://www.aihero.dev/skills) ([source](https://github.com/mattpocock/skills)) | Matt Pocock | `clarify-task`, `plan-delivery`, `implement-task`, `review-change` | [MIT](https://github.com/mattpocock/skills/blob/main/LICENSE); workflow adapted, no text copied |
+| [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | Wikipedia contributors | `remove-ai-tells` | Guidance paraphrased, no text copied |
+| [humanizer](https://github.com/blader/humanizer) | blader | `remove-ai-tells` | MIT; patterns paraphrased, no text copied |
 
 The structure of skills, descriptions and progressive disclosure follows the public Agent Skills format. The guidance on writing documents for agents draws on the approach published with Matt Pocock's open source skills repository (MIT).
 
