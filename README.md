@@ -22,6 +22,7 @@ The skills are small on purpose. Each description is at most 300 characters and 
 | `clarify-task` | resolve decisions that block an ambiguous task |
 | `plan-delivery` | plan and split work that spans multiple sessions |
 | `implement-task` | implement a clear ticket or accepted plan with the project's checks |
+| `verify-change` | run the change against the real local stack and report PASS or FAIL with evidence |
 | `review-change` | review a diff against the task and the project's standards |
 | `committing-changes` | group changes into logical commits and commit after you approve the plan |
 | `creating-pull-request` | open a PR that matches the repo's template and length, after you approve the plan |

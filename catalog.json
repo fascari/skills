@@ -41,6 +41,14 @@
       "description": "Review a diff, branch or pull request in any language on two axes, requirements and standards, using fresh-context reviewers. Load when asked to review changes or a PR. Uses go-review for the standards of Go code."
     },
     {
+      "name": "verify-change",
+      "group": "engineering",
+      "path": "skills/engineering/verify-change",
+      "default": true,
+      "invocation": "model",
+      "description": "Verify a change by running it. Bring up the project's real stack, drive the changed behavior through its entry point, compare state before and after, and report PASS or FAIL with evidence. Load after implementing a change whose runtime behavior tests cannot show."
+    },
+    {
       "name": "committing-changes",
       "group": "general",
       "path": "skills/general/committing-changes",

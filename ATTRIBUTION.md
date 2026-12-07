@@ -16,6 +16,7 @@ The skills in this repository paraphrase published guidance. No passage is copie
 | Unit Testing Principles, Practices, and Patterns | Vladimir Khorikov | `go-testing` | Book; ideas cited, no text copied |
 | Test Driven Development: By Example, and "How deep are your unit tests?" | Kent Beck | `go-testing` | Book and forum answer; ideas cited, no text copied |
 | [AI Skills for Real Engineers](https://www.aihero.dev/skills) ([source](https://github.com/mattpocock/skills)) | Matt Pocock | `clarify-task`, `plan-delivery`, `implement-task`, `review-change` | [MIT](https://github.com/mattpocock/skills/blob/main/LICENSE); workflow adapted, no text copied |
+| [How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification.md) | Addy Osmani | `verify-change` | Blog post; approach paraphrased, no text copied |
 | [How to Write a Git Commit Message](https://cbea.ms/git-commit/) | Chris Beams | `committing-changes` | Blog post; rules paraphrased, no text copied |
 | [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | Wikipedia contributors | `remove-ai-tells` | Guidance paraphrased, no text copied |
 | [humanizer](https://github.com/blader/humanizer) | blader | `remove-ai-tells` | MIT; patterns paraphrased, no text copied |
