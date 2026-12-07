@@ -1,0 +1,39 @@
+# Example golangci-lint v2 configuration that encodes the go-* rules a linter can
+# enforce, so they cost no prompt tokens. Copy to .golangci.yml and adjust.
+# Validate with: golangci-lint config verify
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - errorlint        # errors.Is and errors.As instead of == and type switches
+    - forcetypeassert  # comma-ok type assertions
+    - gocyclo
+    - gosec            # includes G115, integer narrowing
+    - predeclared      # no shadowing of built-in identifiers
+    - revive           # naming, receivers, initialisms, sentinel prefixes
+    - testifylint      # require over assert, expected and actual order
+    - thelper          # t.Helper() in test helpers
+  settings:
+    gocyclo:
+      min-complexity: 15
+    revive:
+      rules:
+        - name: var-naming
+        - name: receiver-naming
+        - name: error-naming
+        - name: exported
+          disabled: true   # comments follow the go-style comment rules
+        - name: package-comments
+          disabled: true
+  exclusions:
+    generated: lax
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports

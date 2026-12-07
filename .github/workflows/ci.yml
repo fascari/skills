@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions are pinned to a commit hash, with the release tag in a comment.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - name: Install golangci-lint
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.13.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - name: Skill lint and catalog
+        run: npm run lint
+      - name: Scrub gate
+        env:
+          SCRUB_TERMS: ${{ secrets.SCRUB_TERMS }}
+          SCRUB_REQUIRED: ${{ secrets.SCRUB_TERMS != '' && '1' || '' }}
+        run: npm run scrub
+      - name: Tests
+        run: npm test

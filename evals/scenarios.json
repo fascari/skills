@@ -1,0 +1,46 @@
+{
+  "project": "fixtures/projects/lending",
+  "scenarios": [
+    {
+      "id": "testing-table",
+      "skill": "go-testing",
+      "prompt": "Write unit tests for Loan.Renew in loan.go. Put them in the right file for this repository.",
+      "graders": [
+        { "type": "gates", "args": ["--all", "--race"] },
+        { "type": "file-exists", "glob": "loan_test.go" },
+        { "type": "regex", "glob": "*_test.go", "pattern": "func Test\\w+_Should", "expect": "present" },
+        { "type": "regex", "glob": "*_test.go", "pattern": "\\bassert\\.", "expect": "absent" }
+      ]
+    },
+    {
+      "id": "errors-service",
+      "skill": "go-errors",
+      "prompt": "Add a Service type to this module with a RenewLoan(ctx, id, now) method. It loads the loan from the Repository, renews it and saves it. Callers must be able to tell why it failed.",
+      "graders": [
+        { "type": "gates", "args": ["--all", "--no-test"] },
+        { "type": "regex", "glob": "*.go", "pattern": "%w", "expect": "present" },
+        { "type": "regex", "glob": "*.go", "pattern": "\\blog\\.|slog\\.", "expect": "absent" }
+      ]
+    },
+    {
+      "id": "concurrency-renew-all",
+      "skill": "go-concurrency",
+      "prompt": "Add RenewAll(ctx, repo, ids, now) that renews many loans concurrently and returns the first error. Stop remaining work when one fails.",
+      "graders": [
+        { "type": "gates", "args": ["--all", "--no-test"] },
+        { "type": "regex", "glob": "*.go", "pattern": "errgroup|WaitGroup|wg\\.Go", "expect": "present" },
+        { "type": "regex", "glob": "*.go", "pattern": "time\\.Sleep", "expect": "absent" }
+      ]
+    },
+    {
+      "id": "modern-due-before",
+      "skill": "go-modern",
+      "prompt": "Add DueBefore(loans, cutoff) that returns the loans due before cutoff, sorted by DueAt ascending.",
+      "graders": [
+        { "type": "gates", "args": ["--all", "--no-test"] },
+        { "type": "regex", "glob": "*.go", "pattern": "slices\\.", "expect": "present" },
+        { "type": "regex", "glob": "*.go", "pattern": "sort\\.Slice|interface\\{\\}", "expect": "absent" }
+      ]
+    }
+  ]
+}

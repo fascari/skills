@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.idea/
+*.log
+evals/results/
+
+# Local blocklist for scripts/scrub.mjs. Never commit it: listing the terms
+# in a public repository would leak exactly what the gate protects.
+.scrub-terms

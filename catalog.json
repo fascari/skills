@@ -1,0 +1,92 @@
+{
+  "skills": [
+    {
+      "name": "codebase-design",
+      "group": "engineering",
+      "path": "skills/engineering/codebase-design",
+      "default": true,
+      "invocation": "model",
+      "description": "Language-agnostic design judgment for modules and interfaces. Load when designing a module or interface, deciding whether to split or extract code, writing interface comments, or reviewing a design for depth, entanglement or shallow wrappers."
+    },
+    {
+      "name": "go-concurrency",
+      "group": "go",
+      "path": "skills/go/go-concurrency",
+      "default": true,
+      "invocation": "model",
+      "description": "Go concurrency rules. Load when writing or reviewing goroutines, channels, mutexes, errgroup or WaitGroup, context cancellation, producer and consumer code, or tests that use the race detector."
+    },
+    {
+      "name": "go-design",
+      "group": "go",
+      "path": "skills/go/go-design",
+      "default": true,
+      "invocation": "model",
+      "description": "Go package and file design. Load when creating or splitting a package or file, naming a package, choosing where a type lives, deciding dependency direction between packages, or reviewing package boundaries."
+    },
+    {
+      "name": "go-errors",
+      "group": "go",
+      "path": "skills/go/go-errors",
+      "default": true,
+      "invocation": "model",
+      "description": "Error handling rules for Go code. Load when returning, wrapping, creating or comparing errors, deciding whether to log or return, designing error types, or converting external numeric input into narrower integer types."
+    },
+    {
+      "name": "go-gates",
+      "group": "go",
+      "path": "skills/go/go-gates",
+      "default": true,
+      "invocation": "model",
+      "description": "Run deterministic quality gates on a Go change at zero model cost: gofmt, go vet, golangci-lint, style greps and scoped tests. Load after writing or editing Go code, before reporting done, and before a review."
+    },
+    {
+      "name": "go-modern",
+      "group": "go",
+      "path": "skills/go/go-modern",
+      "default": true,
+      "invocation": "model",
+      "description": "Modern Go idioms by version. Load when writing or reviewing Go code, tests or benchmarks to replace legacy patterns with the newest idiom the project's Go version allows (new(val), errors.AsType, wg.Go, t.Context, slices, maps, cmp)."
+    },
+    {
+      "name": "go-review",
+      "group": "go",
+      "path": "skills/go/go-review",
+      "default": true,
+      "invocation": "model",
+      "description": "Review a Go change against the go-* skills. Load when asked to review a Go diff, branch or pull request for style, tests, errors, concurrency and design. Run it in a fresh-context subagent, with the gates run first."
+    },
+    {
+      "name": "go-service-architecture",
+      "group": "go",
+      "path": "skills/go/go-service-architecture",
+      "default": false,
+      "invocation": "model",
+      "description": "Opt-in profile for Go HTTP services built as domains with a use case and a handler per operation, an explicit composition root and a shared kit. Load only when the project already uses this layout or the user asks to adopt it."
+    },
+    {
+      "name": "go-style",
+      "group": "go",
+      "path": "skills/go/go-style",
+      "default": true,
+      "invocation": "model",
+      "description": "Go style and idioms for writing or editing Go code. Load for naming, receivers, control flow, interfaces, value vs pointer semantics, function signatures, struct literals, options and comments in .go files."
+    },
+    {
+      "name": "go-testing",
+      "group": "go",
+      "path": "skills/go/go-testing",
+      "default": true,
+      "invocation": "model",
+      "description": "Conventions for writing and reviewing Go tests. Load when creating or editing *_test.go files, table-driven tests, mocks, test data, fixtures, integration or end-to-end tests, or when deciding what to test."
+    },
+    {
+      "name": "setup-go-skills",
+      "group": "go",
+      "path": "skills/go/setup-go-skills",
+      "default": true,
+      "invocation": "user",
+      "description": "Configure a repository for the go-* skills. Run once per repo; writes a short pointer block into AGENTS.md or CLAUDE.md so the agent loads the right Go skill for each kind of change."
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+// Structural checks for every skill. Costs no model tokens.
+import { readFileSync, statSync } from 'node:fs';
+import { basename, extname, join, relative } from 'node:path';
+import { ROOT, discoverSkills, listFiles } from './lib/skills.mjs';
+
+const DESCRIPTION_MAX = 300;
+const SKILL_MAX = 6 * 1024;
+const REFERENCE_MAX = 6 * 1024;
+const KNOWN_EXTRA_TOKENS = new Set(['go-skills']);
+const TEXT_EXT = new Set(['.md', '.sh', '.mjs', '.json', '.yml', '.yaml', '.go']);
+
+const errors = [];
+const fail = (where, message) => errors.push(`${where}: ${message}`);
+
+const skills = discoverSkills();
+if (skills.length === 0) fail('skills/', 'no skills found');
+
+const names = new Set();
+for (const skill of skills) {
+  const where = relative(ROOT, skill.file);
+  const fm = skill.frontmatter;
+  if (!fm) {
+    fail(where, 'missing frontmatter');
+    continue;
+  }
+  if (!fm.name) fail(where, 'frontmatter has no name');
+  if (fm.name && fm.name !== skill.dirName) fail(where, `name "${fm.name}" must equal the directory "${skill.dirName}"`);
+  if (names.has(fm.name)) fail(where, `duplicate skill name "${fm.name}"`);
+  names.add(fm.name);
+  if (!fm.description) fail(where, 'frontmatter has no description');
+  if (fm.description && fm.description.length > DESCRIPTION_MAX) {
+    fail(where, `description is ${fm.description.length} characters, limit is ${DESCRIPTION_MAX}`);
+  }
+  const size = statSync(skill.file).size;
+  if (size > SKILL_MAX) fail(where, `SKILL.md is ${size} bytes, limit is ${SKILL_MAX}`);
+
+  for (const file of listFiles(skill.dir)) {
+    const rel = relative(skill.dir, file);
+    if (rel.startsWith(`references${'/'}`) && extname(file) === '.md') {
+      const refSize = statSync(file).size;
+      if (refSize > REFERENCE_MAX) fail(relative(ROOT, file), `reference is ${refSize} bytes, limit is ${REFERENCE_MAX}`);
+      if (!skill.text.includes(rel)) fail(relative(ROOT, file), `not linked from SKILL.md (expected the text "${rel}")`);
+    }
+    if (rel.startsWith(`scripts${'/'}`) && extname(file) === '.sh') {
+      if ((statSync(file).mode & 0o111) === 0) fail(relative(ROOT, file), 'script is not executable');
+    }
+  }
+}
+
+// Skills referenced by name in backticks must exist.
+const nameRe = /`((?:go-[a-z]+(?:-[a-z]+)*)|codebase-design|setup-go-skills)`/g;
+for (const skill of skills) {
+  for (const match of skill.text.matchAll(nameRe)) {
+    const token = match[1];
+    if (!names.has(token) && !KNOWN_EXTRA_TOKENS.has(token)) {
+      fail(relative(ROOT, skill.file), `refers to unknown skill \`${token}\``);
+    }
+  }
+}
+
+// Plain-prose hygiene across text files: no em dashes, no emoji.
+const roots = ['skills', 'docs', 'evals', 'scripts', 'src', 'bin', 'tests'].map((d) => join(ROOT, d));
+const files = [join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md'), join(ROOT, 'ATTRIBUTION.md')];
+for (const dir of roots) {
+  try {
+    files.push(...listFiles(dir));
+  } catch {
+    // directory may not exist yet
+  }
+}
+const emoji = /\p{Extended_Pictographic}/u;
+for (const file of files) {
+  if (!TEXT_EXT.has(extname(file))) continue;
+  if (file.includes('node_modules')) continue;
+  let text;
+  try {
+    text = readFileSync(file, 'utf8');
+  } catch {
+    continue;
+  }
+  const lines = text.split('\n');
+  lines.forEach((line, i) => {
+    if (line.includes('\u2014')) fail(`${relative(ROOT, file)}:${i + 1}`, 'em dash; use a comma, a period or "and"');
+    if (emoji.test(line) && basename(file) !== 'lint-skills.mjs') fail(`${relative(ROOT, file)}:${i + 1}`, 'emoji');
+  });
+}
+
+if (errors.length > 0) {
+  console.error(errors.join('\n'));
+  console.error(`\n${errors.length} problem(s)`);
+  process.exit(1);
+}
+console.log(`lint-skills: ${skills.length} skills OK`);

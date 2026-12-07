@@ -1,0 +1,53 @@
+---
+name: go-review
+description: Review a Go change against the go-* skills. Load when asked to review a Go diff, branch or pull request for style, tests, errors, concurrency and design. Run it in a fresh-context subagent, with the gates run first.
+---
+
+# Go review
+
+One review pass over a Go diff against the project's written rules and the `go-*` skills. It reports findings and fixes nothing. It costs one model call, so run the gates first and spend judgment only on what a command cannot decide.
+
+Use a fresh context: start a generic subagent (or a new session) with this skill, the diff and the acceptance criteria. A fork shares the author's reasoning and defeats the point.
+
+## Steps
+
+1. **Pin the diff.** Use the fixed point the user gives (commit, branch, tag, merge base). The diff is `git diff --merge-base <point>` plus untracked files from `git ls-files --others --exclude-standard`. Stop if the ref does not resolve or the diff is empty.
+2. **Run the gates.** Run `go-gates` against the change. Any gate failure is a blocker already; list it and do not spend judgment on what it covers.
+3. **Load the skills the diff touches.** `go-style` for any `.go` file, `go-testing` for `*_test.go`, `go-errors` where errors are created or handled, `go-concurrency` where goroutines, channels or locks appear, `go-design` where packages or files are added or moved, `go-modern` for idioms. Load `go-service-architecture` only if the project already uses that layout.
+4. **Read the project's own rules** (`AGENTS.md`, `CLAUDE.md`, contributing guide). A documented project rule overrides a general skill rule.
+5. **Review the diff.** Check each changed hunk against the loaded skills. Judge what tools cannot: naming intent, comment quality, error context, goroutine ownership, package focus, whether a test fails against a plausible wrong implementation.
+6. **Check acceptance.** If acceptance criteria or a spec were given, confirm each is covered by code and not only by a test. Name any that is missing or partial.
+7. **Report.**
+
+## Report format
+
+```markdown
+## Gates
+- result per gate: PASS or FAIL with the first lines of output
+
+## Blockers
+### [B1] short title
+File: path/to/file.go:42
+Rule: skill and rule name
+Issue: what is wrong
+Fix: what to do
+
+## Suggestions
+### [S1] short title
+File: path/to/file.go:42
+Suggestion: the improvement
+
+## Verdict
+APPROVED, or CHANGES REQUESTED with N blockers
+```
+
+A blocker breaks a written rule, a stated requirement, or correctness. A suggestion is taste or an optional improvement. Quote the rule you apply so the author can check it.
+
+## Judgment
+
+- Skip anything a tool already enforces. A finding the linter reports is noise here.
+- Do not report personal preference as a blocker.
+- Mark a smell as a judgment call (for example "possible feature envy") and let a documented project standard suppress it. For design smells see `codebase-design`.
+- Cap the report at what a reader can act on. If there are more than about ten findings, lead with the five that matter most.
+
+Done when every changed hunk was checked against the loaded skills, every blocker cites a file, line and rule, and the verdict follows from the findings.
