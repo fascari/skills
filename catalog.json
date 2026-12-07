@@ -41,6 +41,22 @@
       "description": "Review a diff, branch or pull request in any language on two axes, requirements and standards, using fresh-context reviewers. Load when asked to review changes or a PR. Uses go-review for the standards of Go code."
     },
     {
+      "name": "committing-changes",
+      "group": "general",
+      "path": "skills/general/committing-changes",
+      "default": true,
+      "invocation": "user",
+      "description": "Group the working changes into logical commits, draft subject-only messages that match the repo's convention, and commit, and push when asked, only after the user approves the plan. Invoke when the user asks to commit, stage or push."
+    },
+    {
+      "name": "creating-pull-request",
+      "group": "general",
+      "path": "skills/general/creating-pull-request",
+      "default": true,
+      "invocation": "user",
+      "description": "Open a GitHub pull request for a branch with commits ready for review. Matches the repo's template, length and labels, then pushes and opens it only after the user approves the plan. Invoke when the user asks to open or create a PR."
+    },
+    {
       "name": "remove-ai-tells",
       "group": "general",
       "path": "skills/general/remove-ai-tells",

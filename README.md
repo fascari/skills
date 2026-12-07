@@ -23,6 +23,8 @@ The skills are small on purpose. Each description is at most 300 characters and 
 | `plan-delivery` | plan and split work that spans multiple sessions |
 | `implement-task` | implement a clear ticket or accepted plan with the project's checks |
 | `review-change` | review a diff against the task and the project's standards |
+| `committing-changes` | group changes into logical commits and commit after you approve the plan |
+| `creating-pull-request` | open a PR that matches the repo's template and length, after you approve the plan |
 | `remove-ai-tells` | strip AI writing marks (stock words, em dashes, emojis, chatbot phrasing) from a draft |
 
 `go-service-architecture` is not installed by default because it prescribes one specific layout. Name it to install it.
@@ -87,7 +89,7 @@ What the installer guarantees:
 
 ## How the skills are built
 
-- One responsibility per skill. `setup-go-skills`, `clarify-task`, `plan-delivery` and `implement-task` are user-invoked. The other skills are reachable by the agent.
+- One responsibility per skill. `setup-go-skills`, `clarify-task`, `plan-delivery`, `implement-task`, `committing-changes` and `creating-pull-request` are user-invoked. The other skills are reachable by the agent.
 - Rules a linter can enforce live in `go-gates` and in `golangci.example.yml`, not in prompts.
 - Review can use a generic reviewer in a fresh context where the provider and the user's instructions allow it. The repository defines no custom agents.
 
