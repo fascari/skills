@@ -4,9 +4,9 @@ The skills in this repository paraphrase published guidance. No passage is copie
 
 | Work | Author | Used in | License note |
 |---|---|---|---|
-| Uber Go Style Guide | Uber Technologies | `go-style`, `go-errors`, `go-concurrency` | Apache License 2.0 (checked on the upstream repository) |
-| Google Go Style Guide | Google | `go-style`, `go-testing` | Not checked; paraphrased, no text copied |
-| Effective Go | The Go Authors | `go-style`, `go-concurrency` | Not checked; paraphrased, no text copied |
+| [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) | Uber Technologies | `go-style`, `go-errors`, `go-concurrency` | Apache License 2.0 (checked on the upstream repository) |
+| [Google Go Style Guide](https://google.github.io/styleguide/go/) | Google | `go-style`, `go-testing` | Not checked; paraphrased, no text copied |
+| [Effective Go](https://go.dev/doc/effective_go) | The Go Authors | `go-style`, `go-concurrency` | Not checked; paraphrased, no text copied |
 | A Philosophy of Software Design | John Ousterhout | `codebase-design`, `go-style` | Book; ideas cited, no text copied |
 | Clean Code | Robert C. Martin | `go-style` (comments), `codebase-design` | Book; ideas cited, no text copied |
 | Clean Architecture | Robert C. Martin | `go-service-architecture` | Book; ideas cited, no text copied |

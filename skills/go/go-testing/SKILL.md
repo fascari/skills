@@ -86,3 +86,5 @@ Done when every kept test fails against a plausible wrong implementation and non
 - Use `go-modern` for idioms in test files.
 
 Enforced by go-gates: `time.Sleep` and `time.Now` in unit tests, hand-written fake, stub or mock structs, bare integer primary keys, ticket ids in test names, `assert` calls, single-line table rows, `export_test.go` and `_internal_test.go` files.
+
+Sources: [Google Go Style Guide](https://google.github.io/styleguide/go/).

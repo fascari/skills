@@ -30,7 +30,7 @@ Optional house convention: use `decorder` with `dec-order` on, `dec-num-check` o
 decorder -disable-dec-num-check ./...
 ```
 
-`dec-num-check` allows one `const`, `var` or `type` statement per file, which forces unrelated declarations into one block and contradicts the family rule. This is a readability convention, not a language rule: neither Effective Go nor the Google guide takes a position, and the Go source tree itself often declares a `func` before its first `type`. Argue it on readability only and drop it in a repo that settled on something else.
+`dec-num-check` allows one `const`, `var` or `type` statement per file, which forces unrelated declarations into one block and contradicts the family rule. This is a readability convention, not a language rule: neither [Effective Go](https://go.dev/doc/effective_go) nor the [Google guide](https://google.github.io/styleguide/go/) takes a position, and the Go source tree itself often declares a `func` before its first `type`. Argue it on readability only and drop it in a repo that settled on something else.
 
 ## Enums start at one
 
@@ -46,4 +46,4 @@ const (
 )
 ```
 
-Sources: Uber Go Style Guide ("Group Similar Declarations", "Start Enums at One"); Google Go Style Guide.
+Sources: [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) ("Group Similar Declarations", "Start Enums at One"); [Google Go Style Guide](https://google.github.io/styleguide/go/).

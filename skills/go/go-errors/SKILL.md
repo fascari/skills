@@ -82,4 +82,4 @@ Done when no function logs and returns the same error, no success path returns a
 
 Enforced by go-gates: `errors.Is` over `==` (errorlint), integer narrowing (gosec G115), unchecked errors (errcheck).
 
-Sources: Uber Go Style Guide (Apache-2.0); Effective Go; Dave Cheney, "Don't just check errors, handle them gracefully".
+Sources: [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0); [Effective Go](https://go.dev/doc/effective_go); Dave Cheney, "Don't just check errors, handle them gracefully".

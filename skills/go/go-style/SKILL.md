@@ -5,7 +5,7 @@ description: Go style and idioms for writing or editing Go code. Load for naming
 
 # Go style
 
-Baseline: the Google and Uber Go style guides, Google first when they conflict. This skill holds the project emphasis points and the judgment calls a linter cannot make.
+Baseline: the [Google](https://google.github.io/styleguide/go/) and [Uber](https://github.com/uber-go/guide/blob/master/style.md) Go style guides, Google first when they conflict. This skill holds the project emphasis points and the judgment calls a linter cannot make.
 
 ## Naming
 
@@ -80,4 +80,4 @@ Done when every rule above that applies to the change is satisfied and the proje
 
 Enforced by go-gates: predeclared identifiers, receiver and initialism naming, `Err` and `err` prefixes for sentinels, `errors.Is` over `==`, forced type assertions (comma-ok), import grouping and aliasing, mutable globals, `any` over `interface{}`.
 
-Sources: Google Go Style Guide; Uber Go Style Guide (Apache-2.0); A Philosophy of Software Design, Ousterhout.
+Sources: [Google Go Style Guide](https://google.github.io/styleguide/go/); [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0); A Philosophy of Software Design, Ousterhout.

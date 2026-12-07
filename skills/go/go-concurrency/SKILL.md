@@ -65,4 +65,4 @@ Done when each goroutine has an owner that can stop and wait for it, each channe
 
 Enforced by go-gates: `init()` side effects, `os.Exit` and `log.Fatal` outside `main`, `go vet` copylocks, `go test -race`.
 
-Sources: Uber Go Style Guide (Apache-2.0); Effective Go; the Go blog "Share Memory By Communicating".
+Sources: [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0); [Effective Go](https://go.dev/doc/effective_go); the Go blog ["Share Memory By Communicating"](https://go.dev/blog/share-memory-by-communicating).
