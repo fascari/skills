@@ -41,7 +41,7 @@ Every skill paraphrases published work without copying any passage, and each one
 
 | Reference | Used in | License note |
 |---|---|---|
-| Pocock, Matt. [AI Skills for Real Engineers](https://www.aihero.dev/skills), [source repository](https://github.com/mattpocock/skills). | `which-skill`, `clarify-task`, `plan-delivery`, `implement-task`, `review-change`, and how the skills are written for agents | MIT |
+| Pocock, Matt. [AI Skills for Real Engineers](https://www.aihero.dev/skills), [source repository](https://github.com/mattpocock/skills). | `which-skill`, `clarify-task`, `plan-delivery`, `implement-task`, `review-change`, `setup-tracker`, and how the skills are written for agents | MIT |
 | blader. [humanizer](https://github.com/blader/humanizer). | `remove-ai-tells` | MIT |
 
 A license marked "Not checked" has not been reviewed, so check it before you reuse any excerpt of that work.

@@ -18,7 +18,7 @@ Before saying what a skill does or advising to skip one, read its `SKILL.md`. Th
 
 Working a task:
 - Behavior or scope still open: `clarify-task`.
-- Work too big for one session: `plan-delivery`, then `implement-task` on one increment at a time.
+- Work too big for one session: `plan-delivery`, then `implement-task` on one increment at a time. `setup-tracker` records once per repository where plans and tickets are saved.
 - Clear ticket or agreed behavior: `implement-task`. It builds test-first at agreed test points, runs the repo's checks and hands the diff to `review-change`.
 - A change whose runtime behavior tests cannot show: `verify-change`. `implement-task` calls it.
 - A diff, branch or pull request to review: `review-change`.

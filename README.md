@@ -22,7 +22,7 @@ Invoke `which-skill` in the agent you use and describe what you want to do. It n
 
 Once you know the flow, start with `implement-task` for a clear ticket, `clarify-task` when the behavior is still open, or `plan-delivery` when the work spans several sessions. Nothing is committed until you run `committing-changes`. The [task flow](docs/flow.md) shows how the steps connect.
 
-In a Go repository, invoke `setup-go-skills` once so the agent loads the right Go skill for each change.
+For work that spans sessions, invoke `setup-tracker` once per repository to choose whether specs and issues go to an issue tracker or stay as local Markdown outside the repository. In a Go repository, invoke `setup-go-skills` once so the agent loads the right Go skill for each change.
 
 ## Skills
 
@@ -30,7 +30,7 @@ You invoke the first group. The agent loads the second on its own when the task 
 
 | | You invoke | The agent loads |
 |---|---|---|
-| Task flow | `which-skill`, `clarify-task`, `plan-delivery`, `implement-task`, `committing-changes`, `creating-pull-request` | `verify-change`, `review-change`, `codebase-design`, `remove-ai-tells` |
+| Task flow | `which-skill`, `clarify-task`, `plan-delivery`, `implement-task`, `setup-tracker`, `committing-changes`, `creating-pull-request` | `verify-change`, `review-change`, `codebase-design`, `remove-ai-tells` |
 | Go | `setup-go-skills` | `go-style`, `go-testing`, `go-errors`, `go-concurrency`, `go-modern`, `go-design`, `go-gates`, `go-review` |
 
 `go-service-architecture` is opt-in. Install it by name with `--skill go-service-architecture`.

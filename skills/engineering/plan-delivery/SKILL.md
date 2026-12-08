@@ -1,21 +1,35 @@
 ---
 name: plan-delivery
-description: Plan a large feature or multi-session change from agreed requirements. Define acceptance criteria and test points, then split the work into independently verifiable increments with real dependencies.
+description: Turn agreed requirements into a spec and a set of issues for a large feature or multi-session change. Defines acceptance criteria and test points, then splits the work into independently verifiable issues with real blocking edges.
 disable-model-invocation: true
 ---
 
 # Plan delivery
 
 1. Start from the agreed requirements or existing ticket. Check the relevant repo instructions, code and tests. If a missing decision changes the outcome, stop and suggest `/clarify-task` before planning.
-2. State the problem, intended behavior, acceptance criteria and what is out of scope. Record the decisions the implementer needs. Agree the test points as in `clarify-task` step 3.
-3. Split the work by observable behavior, not by layer. Put any preparatory refactor first, so the feature change stays small. Make the first increment a narrow path that works end to end. Size each increment to fit one fresh session. For a wide mechanical refactor that touches many call sites, sequence it as expand (add the new form beside the old), migrate in batches, then contract (remove the old form).
-4. Present the increments as a numbered list:
-   - **Title:** short name
-   - **Blocked by:** the increments that must finish first, or none
-   - **Delivers:** the behavior that works when it is done
-   - **Verify:** the test point or check that proves it
-5. Ask whether the granularity and the dependencies are right, and revise until the user approves. Keep the plan in the conversation or the existing ticket. Save a file or publish to a tracker only when the user asks.
+2. **Spec.** State the problem, the intended behavior, acceptance criteria, the decisions the implementer needs and what is out of scope. Agree the test points as in `clarify-task` step 3.
+3. **Issues.** Split the work by observable behavior, not by layer. Put any preparatory refactor first, so the feature change stays small. Make the first issue a narrow path that works end to end. Size each issue to fit one fresh session. For a wide mechanical refactor that touches many call sites, sequence it as expand (add the new form beside the old), migrate in batches, then contract (remove the old form).
+4. Present the issues as a numbered list with title, blocked by, what it delivers and how to verify it. Ask whether the granularity and the blocking edges are right, and revise until the user approves.
+5. **Publish.** Read the `## Tracker` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`. For a tracker, create the spec where it says and one issue per item, blockers first, with native blocking links where the tracker has them. Otherwise write local Markdown in `<memory>/<repo>/specs/<feature>/`, where `<memory>` is `$AI_MEMORY_HOME` or `~/.ai-memory`, and suggest `/setup-tracker` when the section is missing:
+   - `spec.md`: the spec from step 2, dated, noting that its state may have moved on, linking the source ticket and decisions instead of copying them.
+   - `issues/NN-<slug>.md`: one file per issue, numbered from `01` in dependency order, never one combined file.
 
-Done when the user approved the increments and someone in a fresh session could take the first ready one, tell what is in scope and verify it.
+```markdown
+# NN: <title>
+Status: open
+Blocked by: <NN, NN, or none>
 
-Sources: [To spec](https://www.aihero.dev/skills-to-spec), [To tickets](https://www.aihero.dev/skills-to-tickets).
+## Delivers
+<the behavior that works when this issue is done>
+
+## Verify
+<the test point or check that proves it>
+
+## Comments
+```
+
+6. Hand back one command per issue for a fresh session, such as `/implement-task <feature> issue 01`, and say which can run in parallel.
+
+Done when the user approved the issues, the spec and every issue are published, and a fresh session could load one issue and the spec, tell what is in scope and verify it.
+
+Sources: [To spec](https://www.aihero.dev/skills-to-spec), [To tickets](https://www.aihero.dev/skills-to-tickets), [Handoff](https://www.aihero.dev/skills-handoff).

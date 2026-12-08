@@ -30,7 +30,7 @@
       "path": "skills/engineering/plan-delivery",
       "default": true,
       "invocation": "user",
-      "description": "Plan a large feature or multi-session change from agreed requirements. Define acceptance criteria and test points, then split the work into independently verifiable increments with real dependencies."
+      "description": "Turn agreed requirements into a spec and a set of issues for a large feature or multi-session change. Defines acceptance criteria and test points, then splits the work into independently verifiable issues with real blocking edges."
     },
     {
       "name": "review-change",
@@ -39,6 +39,14 @@
       "default": true,
       "invocation": "model",
       "description": "Review a diff, branch or pull request in any language on two axes, requirements and standards, using fresh-context reviewers. Load when asked to review changes or a PR. Uses go-review for the standards of Go code."
+    },
+    {
+      "name": "setup-tracker",
+      "group": "engineering",
+      "path": "skills/engineering/setup-tracker",
+      "default": true,
+      "invocation": "user",
+      "description": "Record where this repository's specs and issues live, so plan-delivery and implement-task can save and reload them across sessions. Run once per repository. Asks one question, an issue tracker or local Markdown, and keeps everything outside the repository."
     },
     {
       "name": "verify-change",
