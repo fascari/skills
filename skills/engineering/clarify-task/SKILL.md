@@ -11,6 +11,6 @@ disable-model-invocation: true
 3. Propose the test points: the public boundaries where tests will observe the behavior. Prefer existing boundaries and as few as possible. Give each a one-line note on what it catches and what it misses, and confirm them with the user.
 4. Summarize the agreed outcome, acceptance criteria, scope boundaries, test points and how to verify the behavior. Surface any unresolved decision that still blocks implementation. Keep the summary in the conversation unless the user asks for a file.
 
-Done when the user confirms the outcome, acceptance criteria and test points, or can see exactly which decision blocks the work. Start `implement-task` once the work is clear. Use `plan-delivery` first if the work needs several sessions.
+Done when the user confirms the outcome, acceptance criteria and test points, or can see exactly which decision blocks the work. Then suggest `/implement-task`, or `/plan-delivery` first if the work needs several sessions.
 
 Source: [Grill with docs](https://www.aihero.dev/skills-grill-with-docs), [To spec](https://www.aihero.dev/skills-to-spec).

@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: Language-agnostic design judgment for modules and interfaces. Load when designing a module or interface, deciding whether to split or extract code, writing interface comments, or reviewing a design for depth, entanglement or shallow wrappers.
+description: Language-agnostic design judgment for modules and interfaces. Load when writing or changing code to design a module or interface, decide whether to split or extract it, write interface comments, or review a code design for depth or shallow wrappers.
 ---
 
 # Codebase design

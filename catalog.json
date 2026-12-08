@@ -14,7 +14,7 @@
       "path": "skills/engineering/codebase-design",
       "default": true,
       "invocation": "model",
-      "description": "Language-agnostic design judgment for modules and interfaces. Load when designing a module or interface, deciding whether to split or extract code, writing interface comments, or reviewing a design for depth, entanglement or shallow wrappers."
+      "description": "Language-agnostic design judgment for modules and interfaces. Load when writing or changing code to design a module or interface, decide whether to split or extract it, write interface comments, or review a code design for depth or shallow wrappers."
     },
     {
       "name": "implement-task",
@@ -47,6 +47,14 @@
       "default": true,
       "invocation": "model",
       "description": "Verify a change by running it. Bring up the project's real stack, drive the changed behavior through its entry point, compare state before and after, and report PASS or FAIL with evidence. Load after implementing a change whose runtime behavior tests cannot show."
+    },
+    {
+      "name": "which-skill",
+      "group": "engineering",
+      "path": "skills/engineering/which-skill",
+      "default": true,
+      "invocation": "user",
+      "description": "Pick the right skill or flow for a situation. Describe what you are trying to do and it names the skill to run next, then stops. Invoke when you are unsure which skill fits or how the task flow works."
     },
     {
       "name": "committing-changes",

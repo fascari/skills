@@ -1,14 +1,19 @@
 # Task flow
 
+Not sure which step you are in? Run `/which-skill` and describe the situation.
+
 ```mermaid
 flowchart LR
+    W([which-skill]) -.-> T
     T[Task] -->|unclear| C[clarify-task]
     T -->|multi-session| P[plan-delivery]
     T -->|clear| I[implement-task]
     C --> I
     P --> I
-    I --> R[review-change]
+    I --> V[verify-change]
+    V --> R[review-change]
     R -->|blockers| I
+    R -->|approved| K[committing-changes]
 ```
 
-An unclear task that turns out to span sessions goes from `clarify-task` to `plan-delivery`. Nothing is committed until you do it.
+An unclear task that turns out to span sessions goes from `clarify-task` to `plan-delivery`. `verify-change` runs when the change has runtime behavior the tests cannot show. Nothing is committed until you run `committing-changes`.

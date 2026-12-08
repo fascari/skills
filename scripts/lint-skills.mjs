@@ -49,12 +49,23 @@ for (const skill of skills) {
 }
 
 // Skills referenced by name in backticks must exist.
-const nameRe = /`((?:go-[a-z]+(?:-[a-z]+)*)|codebase-design|setup-go-skills)`/g;
+const nameRe = /`((?:go-[a-z]+(?:-[a-z]+)*)|codebase-design|setup-go-skills|which-skill)`/g;
 for (const skill of skills) {
   for (const match of skill.text.matchAll(nameRe)) {
     const token = match[1];
     if (!names.has(token) && !KNOWN_EXTRA_TOKENS.has(token)) {
       fail(relative(ROOT, skill.file), `refers to unknown skill \`${token}\``);
+    }
+  }
+}
+
+// The router must name every other skill, so it cannot drift from the set.
+const router = skills.find((s) => s.dirName === 'which-skill');
+if (router) {
+  for (const skill of skills) {
+    if (skill === router) continue;
+    if (!router.text.includes(`\`${skill.dirName}\``)) {
+      fail(relative(ROOT, router.file), `does not mention skill \`${skill.dirName}\``);
     }
   }
 }

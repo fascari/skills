@@ -83,6 +83,7 @@ bare integer primary keys in tests, ticket ids in test names.
 | `implement-task` | `skills/engineering/` | yes, user-invoked |
 | `review-change` | `skills/engineering/` | yes |
 | `verify-change` | `skills/engineering/` | yes |
+| `which-skill` | `skills/engineering/` | yes, user-invoked |
 | `remove-ai-tells` | `skills/general/` | yes |
 | `committing-changes` | `skills/general/` | yes, user-invoked |
 | `creating-pull-request` | `skills/general/` | yes, user-invoked |

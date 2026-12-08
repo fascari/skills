@@ -1,34 +1,50 @@
 # skills
 
-Agent skills for software engineering, with a Go set first, plus an installer for Claude Code, Codex CLI, GitHub Copilot and OpenCode.
+Agent skills for software engineering: a language-agnostic task flow, from an unclear ticket to a reviewed commit, plus Go rules and an installer for Claude Code, Codex CLI, GitHub Copilot and OpenCode.
 
 The skills are small on purpose. Each description is at most 300 characters and is the only thing always in context. The body loads when the task needs it, and the long reference material loads only when a step points to it. Everything a command can check (formatting, vet, lint, style greps, tests) runs as a script at zero model cost, so the model spends tokens on judgment only.
 
+New here? Install, then run `/which-skill` and describe what you want to do.
+
 ## Skills
 
-| Skill | Load it when |
-|---|---|
-| `go-style` | writing or editing Go: naming, control flow, interfaces, values, signatures, comments |
-| `go-testing` | writing or reviewing tests: naming, table-driven tests, assertions, mocks, fixtures, integration and e2e |
-| `go-errors` | creating, wrapping or handling errors, and narrowing external numbers |
-| `go-concurrency` | goroutines, channels, mutexes, context, the race detector |
-| `go-modern` | replacing legacy idioms with what the project's Go version allows |
-| `go-design` | package and file boundaries, naming packages, dependency direction |
-| `go-gates` | running format, vet, lint, style greps and tests on a change |
-| `go-review` | the Go standards pass inside `review-change`, or a Go-only review |
-| `setup-go-skills` | once per repo; you invoke it, the agent never does |
-| `go-service-architecture` | opt-in: a layered HTTP service layout, only where the project uses it |
-| `codebase-design` | language-agnostic module and interface design |
-| `clarify-task` | resolve decisions that block an ambiguous task |
-| `plan-delivery` | plan and split work that spans multiple sessions |
-| `implement-task` | implement a clear ticket or accepted plan with the project's checks |
-| `verify-change` | run the change against the real local stack and report PASS or FAIL with evidence |
-| `review-change` | review a diff against the task and the project's standards |
-| `committing-changes` | group changes into logical commits and commit after you approve the plan |
-| `creating-pull-request` | open a PR that matches the repo's template and length, after you approve the plan |
-| `remove-ai-tells` | strip AI writing marks (stock words, em dashes, emojis, chatbot phrasing) from a draft |
+Skills split by who can start them. **You invoke** a skill by typing it (`/name`, or `@name` in OpenCode), and these orchestrate work or act outside the session. **The agent can also load** the others on its own when the task fits, and they hold the reusable rules.
 
-`go-service-architecture` is not installed by default because it prescribes one specific layout. Name it to install it.
+### Task flow
+
+You invoke:
+
+- [`which-skill`](skills/engineering/which-skill/SKILL.md): start here when unsure. Names the skill or flow for your situation and stops.
+- [`clarify-task`](skills/engineering/clarify-task/SKILL.md): resolve the decisions that block an ambiguous task, including the test points.
+- [`plan-delivery`](skills/engineering/plan-delivery/SKILL.md): split agreed work that spans sessions into verifiable increments.
+- [`implement-task`](skills/engineering/implement-task/SKILL.md): build a clear ticket test-first, run the repo's checks and hand the diff to review.
+- [`committing-changes`](skills/general/committing-changes/SKILL.md): group changes into commits and commit after you approve the plan.
+- [`creating-pull-request`](skills/general/creating-pull-request/SKILL.md): open a pull request that matches the repo's template, after you approve the plan.
+
+The agent can also load:
+
+- [`verify-change`](skills/engineering/verify-change/SKILL.md): run the change against the real local stack and report PASS or FAIL with evidence.
+- [`review-change`](skills/engineering/review-change/SKILL.md): review a diff on two axes, requirements and standards, in fresh contexts.
+- [`codebase-design`](skills/engineering/codebase-design/SKILL.md): design modules and interfaces when writing or changing code.
+- [`remove-ai-tells`](skills/general/remove-ai-tells/SKILL.md): strip AI writing marks from a draft before publishing it.
+
+### Go
+
+You invoke:
+
+- [`setup-go-skills`](skills/go/setup-go-skills/SKILL.md): once per Go repo, adds a pointer block to `AGENTS.md` or `CLAUDE.md`.
+
+The agent can also load:
+
+- [`go-style`](skills/go/go-style/SKILL.md): naming, control flow, interfaces, values, signatures and comments.
+- [`go-testing`](skills/go/go-testing/SKILL.md): test naming, table-driven tests, assertions, mocks, fixtures, integration and e2e.
+- [`go-errors`](skills/go/go-errors/SKILL.md): creating, wrapping and handling errors, and narrowing external numbers.
+- [`go-concurrency`](skills/go/go-concurrency/SKILL.md): goroutines, channels, mutexes, context and the race detector.
+- [`go-modern`](skills/go/go-modern/SKILL.md): the newest idiom the project's Go version allows.
+- [`go-design`](skills/go/go-design/SKILL.md): package and file boundaries and dependency direction.
+- [`go-gates`](skills/go/go-gates/SKILL.md): format, vet, lint, style greps and tests at zero model cost.
+- [`go-review`](skills/go/go-review/SKILL.md): the Go standards pass inside `review-change`.
+- [`go-service-architecture`](skills/go/go-service-architecture/SKILL.md): opt-in, a layered HTTP service layout. Not installed by default. Name it to install it.
 
 ## Install
 
@@ -59,7 +75,9 @@ The layout (`skills/<group>/<name>/SKILL.md`) also works with generic installers
 
 ## Start a task
 
-Pick the entry point by how much you already know about the task. Invoke `implement-task` with a clear ticket, `clarify-task` when the expected behavior is still open, and `plan-delivery` when the work spans several sessions. Each run ends in `review-change`, and nothing is committed until you do it.
+Not sure where to start? Run `/which-skill` (`@which-skill` in OpenCode) and describe the situation. It names the skill to run next and stops.
+
+Once you know the flow, pick the entry point by how much you already know about the task. Invoke `implement-task` with a clear ticket, `clarify-task` when the expected behavior is still open, and `plan-delivery` when the work spans several sessions. Each run ends in `review-change`, and nothing is committed until you run `committing-changes`.
 
 The flow needs no per-repo setup or tracker. It follows the project's own rules and checks in any language, and adds the `go-*` skills when the change is in Go. [The task flow](docs/flow.md) shows how the steps connect.
 
@@ -90,7 +108,7 @@ What the installer guarantees:
 
 ## How the skills are built
 
-- One responsibility per skill. `setup-go-skills`, `clarify-task`, `plan-delivery`, `implement-task`, `committing-changes` and `creating-pull-request` are user-invoked. The other skills are reachable by the agent.
+- One responsibility per skill. A skill you invoke may load skills the agent can load, never another skill you invoke, so a flow never starts a second flow on its own.
 - Rules a linter can enforce live in `go-gates` and in `golangci.example.yml`, not in prompts.
 - Review can use a generic reviewer in a fresh context where the provider and the user's instructions allow it. The repository defines no custom agents.
 
