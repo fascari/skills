@@ -105,7 +105,7 @@ function indexPage(catalog) {
 <section>
 <h2>Install</h2>
 <pre><code>npx github:fascari/skills add</code></pre>
-<p>Then run <code>/which-skill</code> (<code>@which-skill</code> in OpenCode) and describe what you want to do, and it names the skill to run next without running anything. The <a href="flow.html">task flow</a> shows how the steps connect.</p>
+<p>Then invoke <code>which-skill</code> in the agent you use and describe what you want to do, and it names the skill to run next without running anything. The <a href="flow.html">task flow</a> shows how the steps connect.</p>
 </section>
 <section id="skills">
 <h2>Skills</h2>

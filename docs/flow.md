@@ -1,6 +1,6 @@
 # Task flow
 
-Not sure which step you are in? Run `/which-skill` and describe the situation.
+Not sure which step you are in? Invoke `which-skill` and describe the situation.
 
 ```mermaid
 flowchart LR
