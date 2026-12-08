@@ -1,6 +1,6 @@
 # End-to-end HTTP tests
 
-Applies when testing an assembled HTTP service from its public edge. Vocabulary: an integration test exercises one adapter against real infrastructure; an e2e test drives the whole service with every upstream stubbed. A service with no database of its own has e2e tests and no integration tests, so do not label an e2e test "integration" to match a folder name.
+Applies when testing an assembled HTTP service from its public edge. Vocabulary: an integration test exercises one adapter against real infrastructure, and an e2e test drives the whole service with every upstream stubbed. A service with no database of its own has e2e tests and no integration tests, so do not label an e2e test "integration" to match a folder name.
 
 An e2e test drives the assembled router (real handlers, real use cases, a real downstream client) against a stubbed upstream. It sees what a production caller sees and never reaches into internals to assert state.
 
@@ -36,8 +36,8 @@ func (s *CheckoutSuite) TestCheckout_ShouldReturnLoan() {
 
 ## Rules
 
-- **Assert the whole body against a golden file**, never field by field. A test that reads in-memory state to check fields bypassed the handler layer and is not e2e; move that assertion to a unit test of the layer it exercises.
-- **Act and assert are separate statements.** The call returns a value; each assertion is a method with no return value. Do not chain assertions off the call.
+- **Assert the whole body against a golden file**, never field by field. A test that reads in-memory state to check fields bypassed the handler layer and is not e2e, so move that assertion to a unit test of the layer it exercises.
+- **Act and assert are separate statements.** The call returns a value, and each assertion is a method with no return value. Do not chain assertions off the call.
 - **Wait at the HTTP boundary** when an async pipeline drives the state: poll a read endpoint with a ticker until a deadline. Never use a fixed `time.Sleep`.
 - **Test idempotent replay** for any domain that retries or replays upstream messages: deliver the same payload twice and assert the observable response is unchanged.
 - **A request no route matches fails the test.** That makes "the upstream was not called" free, so scenarios never assert zero hits.

@@ -1,6 +1,6 @@
 # Wiring
 
-Applies to the composition root. Examples use uber/fx; the invariant (explicit composition, nothing wired in `main`) holds for constructor wiring without fx as well.
+Applies to the composition root. Examples use uber/fx, but the invariant (explicit composition, nothing wired in `main`) holds for constructor wiring without fx as well.
 
 ## Where wiring lives
 

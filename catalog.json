@@ -158,7 +158,7 @@
       "path": "skills/go/setup-go-skills",
       "default": true,
       "invocation": "user",
-      "description": "Configure a repository for the go-* skills. Run once per repo; writes a short pointer block into AGENTS.md or CLAUDE.md so the agent loads the right Go skill for each kind of change."
+      "description": "Configure a repository for the go-* skills. Run once per repo. It writes a short pointer block into AGENTS.md or CLAUDE.md so the agent loads the right Go skill for each kind of change."
     }
   ]
 }

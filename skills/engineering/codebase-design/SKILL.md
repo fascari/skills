@@ -49,7 +49,7 @@ Comments come in two kinds with opposite defaults.
 
 | Kind | Default | Purpose |
 |---|---|---|
-| Implementation comment | none; only the why, only when non-obvious | explain a surprising decision in a body |
+| Implementation comment | none, except the why when it is not obvious | explain a surprising decision in a body |
 | Interface comment | required when the signature is not enough | let the caller use it without reading the body |
 
 An interface comment states the contract: preconditions, side effects, ordering, format expectations and error semantics. If a new developer would have to read the body to use the function correctly, add one. If the signature alone suffices, add none.
@@ -85,4 +85,4 @@ The larger the scope, the more descriptive the name. Top-level functions take sh
 
 Done when each extraction passes the guardrails, each non-obvious interface has a contract comment, and no wrapper exists that hides nothing.
 
-Sources: A Philosophy of Software Design, John Ousterhout; Clean Code, Robert C. Martin.
+Sources: *A Philosophy of Software Design* by John Ousterhout and *Clean Code* by Robert C. Martin.

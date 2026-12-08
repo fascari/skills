@@ -1,26 +1,47 @@
-# Attribution
+# Sources
 
-The skills in this repository paraphrase published guidance. No passage is copied verbatim, and each skill ends with a short list of the works it draws on. The works are cited, not redistributed.
+Every skill paraphrases published work without copying any passage, and each one ends with a short list of the works it draws on. This page collects all of them, grouped by type.
 
-| Work | Author | Used in | License note |
-|---|---|---|---|
-| [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) | Uber Technologies | `go-style`, `go-errors`, `go-concurrency` | Apache License 2.0 (checked on the upstream repository) |
-| [Google Go Style Guide](https://google.github.io/styleguide/go/) | Google | `go-style`, `go-testing` | Not checked; paraphrased, no text copied |
-| [Effective Go](https://go.dev/doc/effective_go) | The Go Authors | `go-style`, `go-concurrency` | Not checked; paraphrased, no text copied |
-| A Philosophy of Software Design | John Ousterhout | `codebase-design`, `go-style` | Book; ideas cited, no text copied |
-| Clean Code | Robert C. Martin | `go-style` (comments), `codebase-design` | Book; ideas cited, no text copied |
-| Clean Architecture | Robert C. Martin | `go-service-architecture` | Book; ideas cited, no text copied |
-| Domain-Driven Design | Eric Evans | `go-service-architecture` | Book; ideas cited, no text copied |
-| Design Philosophy on Packaging, Package Oriented Design | Bill Kennedy | `go-design` | Blog posts; ideas cited, no text copied |
-| Go wiki: Test Comments, Identify the Input | The Go Authors | `go-testing` | Not checked; paraphrased, no text copied |
-| Unit Testing Principles, Practices, and Patterns | Vladimir Khorikov | `go-testing` | Book; ideas cited, no text copied |
-| Test Driven Development: By Example, and "How deep are your unit tests?" | Kent Beck | `go-testing` | Book and forum answer; ideas cited, no text copied |
-| [AI Skills for Real Engineers](https://www.aihero.dev/skills) ([source](https://github.com/mattpocock/skills)) | Matt Pocock | `clarify-task`, `plan-delivery`, `implement-task`, `review-change` | [MIT](https://github.com/mattpocock/skills/blob/main/LICENSE); workflow adapted, no text copied |
-| [How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification.md) | Addy Osmani | `verify-change` | Blog post; approach paraphrased, no text copied |
-| [How to Write a Git Commit Message](https://cbea.ms/git-commit/) | Chris Beams | `committing-changes` | Blog post; rules paraphrased, no text copied |
-| [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | Wikipedia contributors | `remove-ai-tells` | Guidance paraphrased, no text copied |
-| [humanizer](https://github.com/blader/humanizer) | blader | `remove-ai-tells` | MIT; patterns paraphrased, no text copied |
+## Books
 
-The structure of skills, descriptions and progressive disclosure follows the public Agent Skills format. The guidance on writing documents for agents draws on the approach published with Matt Pocock's open source skills repository (MIT).
+| Reference | Used in |
+|---|---|
+| Ousterhout, John. *A Philosophy of Software Design*. Yaknyam Press, 2018. | `codebase-design`, `go-style` |
+| Martin, Robert C. *Clean Code: A Handbook of Agile Software Craftsmanship*. Prentice Hall, 2008. | `codebase-design`, `go-style` (comments) |
+| Martin, Robert C. *Clean Architecture: A Craftsman's Guide to Software Structure and Design*. Prentice Hall, 2017. | `go-service-architecture` |
+| Evans, Eric. *Domain-Driven Design: Tackling Complexity in the Heart of Software*. Addison-Wesley, 2003. | `go-service-architecture` |
+| Beck, Kent. *Test Driven Development: By Example*. Addison-Wesley, 2002. | `go-testing` |
+| Khorikov, Vladimir. *Unit Testing Principles, Practices, and Patterns*. Manning, 2020. | `go-testing` |
 
-Before redistributing any excerpt of a work marked "not checked", verify its license first.
+## Style guides and official documentation
+
+| Reference | Used in | License note |
+|---|---|---|
+| Uber Technologies. [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md). | `go-style`, `go-errors`, `go-concurrency` | Apache 2.0 |
+| Google. [Google Go Style Guide](https://google.github.io/styleguide/go/). | `go-style`, `go-testing` | Not checked |
+| The Go Authors. [Effective Go](https://go.dev/doc/effective_go). | `go-style`, `go-errors`, `go-concurrency` | Not checked |
+| The Go Authors. [Go wiki: Test Comments](https://go.dev/wiki/TestComments), including "Identify the Input". | `go-testing` | Not checked |
+| mockery maintainers. [mockery documentation](https://vektra.github.io/mockery/). | `go-testing` | Not checked |
+| [Agent Skills](https://agentskills.io/) specification. | the structure and descriptions of every skill | Not checked |
+
+## Articles
+
+| Reference | Used in |
+|---|---|
+| Gerrand, Andrew. ["Share Memory By Communicating"](https://go.dev/blog/share-memory-by-communicating). The Go Blog, 2010. | `go-concurrency` |
+| Cheney, Dave. ["Don't just check errors, handle them gracefully"](https://dave.cheney.net/2016/04/27/dont-just-check-errors-handle-them-gracefully). 2016. | `go-errors` |
+| Kennedy, Bill. ["Design Philosophy On Packaging"](https://www.ardanlabs.com/blog/2017/02/design-philosophy-on-packaging.html). Ardan Labs, 2017. | `go-design` |
+| Kennedy, Bill. ["Package Oriented Design"](https://www.ardanlabs.com/blog/2017/02/package-oriented-design.html). Ardan Labs, 2017. | `go-design`, `go-service-architecture` |
+| Beck, Kent. "How deep are your unit tests?" Answer on Stack Overflow, 2008. | `go-testing` |
+| Beams, Chris. ["How to Write a Git Commit Message"](https://cbea.ms/git-commit/). 2014. | `committing-changes` |
+| Osmani, Addy. ["How the Claude Code team thinks about verification"](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification.md). 2026. | `verify-change` |
+| Wikipedia contributors. ["Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Wikipedia. | `remove-ai-tells` |
+
+## Skill sets and tools
+
+| Reference | Used in | License note |
+|---|---|---|
+| Pocock, Matt. [AI Skills for Real Engineers](https://www.aihero.dev/skills), [source repository](https://github.com/mattpocock/skills). | `which-skill`, `clarify-task`, `plan-delivery`, `implement-task`, `review-change`, and how the skills are written for agents | MIT |
+| blader. [humanizer](https://github.com/blader/humanizer). | `remove-ai-tells` | MIT |
+
+A license marked "Not checked" has not been reviewed, so check it before you reuse any excerpt of that work.

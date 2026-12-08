@@ -1,6 +1,6 @@
 # HTTP errors
 
-Applies when a service maps domain errors to HTTP responses. The kit packages named here (`apperror`, `httperror`) are part of this layout's shared kit; substitute your project's equivalents. General error philosophy is in `go-errors`.
+Applies when a service maps domain errors to HTTP responses. The kit packages named here (`apperror`, `httperror`) are part of this layout's shared kit, so substitute your project's equivalents. General error philosophy is in `go-errors`.
 
 ## Domain error codes
 

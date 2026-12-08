@@ -1,6 +1,6 @@
 ---
 name: setup-go-skills
-description: Configure a repository for the go-* skills. Run once per repo; writes a short pointer block into AGENTS.md or CLAUDE.md so the agent loads the right Go skill for each kind of change.
+description: Configure a repository for the go-* skills. Run once per repo. It writes a short pointer block into AGENTS.md or CLAUDE.md so the agent loads the right Go skill for each kind of change.
 disable-model-invocation: true
 ---
 
@@ -19,7 +19,7 @@ This is a prompt-driven setup. Explore, show what you found, confirm, then write
    - Whether the project uses the service layout in `go-service-architecture` (`internal/app/*/domain`, `usecase`, `handler`, `internal/bootstrap`).
 2. **Present.** Summarize findings and the block you propose. Mention the Go version and the check command you found.
 3. **Confirm.** Let the user edit the block before writing.
-4. **Write.** Edit `CLAUDE.md` if it exists, else `AGENTS.md` if it exists. If neither exists, ask which to create. Never create one when the other exists. If a `<!-- go-skills:start -->` block exists, replace its contents in place; do not append a second one.
+4. **Write.** Edit `CLAUDE.md` if it exists, else `AGENTS.md` if it exists. If neither exists, ask which to create. Never create one when the other exists. If a `<!-- go-skills:start -->` block exists, replace its contents in place instead of appending a second one.
 5. **Report.** Say which file changed and how to rerun this skill (only needed when the toolchain or layout changes).
 
 ## The block

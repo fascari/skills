@@ -39,8 +39,8 @@ When several packages share the factories, promote them to a sibling package wit
 
 Each entity file:
 
-- holds every factory the tests need for that entity, in every state;
-- keeps the constants (ids, mock timestamps) its entity owns;
+- holds every factory the tests need for that entity, in every state
+- keeps the constants (ids, mock timestamps) its entity owns
 - does not split inputs from expected outputs.
 
 Name a factory for the specific state it builds, not just the type.
@@ -64,4 +64,4 @@ Split one entity across files only when the file grows large or the variants are
 
 Done when no test builds a composite value that clears a trigger inline, and no Go code lives under `testdata/`.
 
-Sources: Go wiki, Test Comments and "Identify the Input".
+Source: the Go wiki page [Test Comments](https://go.dev/wiki/TestComments), section "Identify the Input".

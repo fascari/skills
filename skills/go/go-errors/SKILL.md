@@ -20,7 +20,7 @@ return fmt.Errorf("finding loan %s: %w", id, err)
 
 ## Wrap with the failed operation
 
-Add context that names the operation and its key input, and keep the cause with `%w`: `fmt.Errorf("finding member by id %s: %w", id, err)`. Do not repeat words like "failed to" at every layer.
+Add context that names the operation and the input that identifies it, and keep the cause with `%w`: `fmt.Errorf("finding member by id %s: %w", id, err)`. Do not repeat words like "failed to" at every layer.
 
 ## Typed errors
 
@@ -82,4 +82,4 @@ Done when no function logs and returns the same error, no success path returns a
 
 Enforced by go-gates: `errors.Is` over `==` (errorlint), integer narrowing (gosec G115), unchecked errors (errcheck).
 
-Sources: [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0); [Effective Go](https://go.dev/doc/effective_go); Dave Cheney, "Don't just check errors, handle them gracefully".
+Sources: the [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0), [Effective Go](https://go.dev/doc/effective_go) and Dave Cheney's ["Don't just check errors, handle them gracefully"](https://dave.cheney.net/2016/04/27/dont-just-check-errors-handle-them-gracefully).

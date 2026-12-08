@@ -18,7 +18,7 @@ const (
 var ErrNotFound = errors.New("not found")
 ```
 
-The Uber guide states the boundary: group related declarations only. The standard library follows it; the compiler's syntax package declares several separate `type (` blocks in one file, one per AST family.
+The Uber guide states the boundary: group related declarations only. The standard library follows it, and the compiler's syntax package declares several separate `type (` blocks in one file, one per AST family.
 
 Skip the block for a one-off declaration. A block adds an indentation level, so moving a declaration in or out rewrites every line of it and `gofmt` realigns the whole block when a longer name arrives. The reader's gain has to pay for that diff cost.
 
@@ -46,4 +46,4 @@ const (
 )
 ```
 
-Sources: [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) ("Group Similar Declarations", "Start Enums at One"); [Google Go Style Guide](https://google.github.io/styleguide/go/).
+Sources: the [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) ("Group Similar Declarations", "Start Enums at One") and the [Google Go Style Guide](https://google.github.io/styleguide/go/).

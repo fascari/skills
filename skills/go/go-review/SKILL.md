@@ -14,7 +14,7 @@ For a standalone review, use a fresh context: start a generic subagent (or a new
 ## Steps
 
 1. **Pin the diff.** Use the fixed point the user gives (commit, branch, tag, merge base). The diff is `git diff --merge-base <point>` plus untracked files from `git ls-files --others --exclude-standard`. Stop if the ref does not resolve or the diff is empty.
-2. **Run the gates.** Run `go-gates` against the change. Any gate failure is a blocker already; list it and do not spend judgment on what it covers.
+2. **Run the gates.** Run `go-gates` against the change. Any gate failure is already a blocker, so list it and spend no judgment on what it covers.
 3. **Load the skills the diff touches.** `go-style` for any `.go` file, `go-testing` for `*_test.go`, `go-errors` where errors are created or handled, `go-concurrency` where goroutines, channels or locks appear, `go-design` where packages or files are added or moved, `go-modern` for idioms. Load `go-service-architecture` only if the project already uses that layout.
 4. **Read the project's own rules** (`AGENTS.md`, `CLAUDE.md`, contributing guide). A documented project rule overrides a general skill rule.
 5. **Review the diff.** Check each changed hunk against the loaded skills. Judge what tools cannot: naming intent, comment quality, error context, goroutine ownership, package focus, whether a test fails against a plausible wrong implementation.

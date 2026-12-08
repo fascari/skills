@@ -5,7 +5,7 @@ description: Go package and file design. Load when creating or splitting a packa
 
 # Go package design
 
-A package provides a capability. It does not contain a category of things. If you struggle to name a package, it is not focused on one purpose; if its name describes what it holds instead of what it provides, restructure it.
+A package provides a capability. It does not contain a category of things. If you struggle to name a package, it is not focused on one purpose. If its name describes what it holds instead of what it provides, restructure it.
 
 ## Names
 
@@ -62,4 +62,4 @@ Done when every item holds for each package touched.
 
 For a layered service layout with fixed package locations and import rules, see `go-service-architecture`. For general module and interface design, see `codebase-design`.
 
-Sources: Design Philosophy on Packaging and Package Oriented Design, Bill Kennedy.
+Sources: Bill Kennedy's ["Design Philosophy On Packaging"](https://www.ardanlabs.com/blog/2017/02/design-philosophy-on-packaging.html) and ["Package Oriented Design"](https://www.ardanlabs.com/blog/2017/02/package-oriented-design.html).

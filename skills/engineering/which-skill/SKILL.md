@@ -39,3 +39,5 @@ Design and Go:
 Keep `clarify-task` and `plan-delivery` in one context window so the plan builds on the same thinking. When the work fits one session, run `implement-task` in that same window. When `plan-delivery` split it, start each increment in a fresh window, working from the increment and the plan.
 
 Done when the user has a skill name or "none fits", the reason in a sentence, and the exact command to type, and nothing was run.
+
+Source: [Ask Matt](https://www.aihero.dev/skills-ask-matt).

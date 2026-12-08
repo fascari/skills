@@ -26,7 +26,7 @@ pkg/                      reusable kit packages
 
 ## The rule that holds it together
 
-Dependencies point inward: `cmd` to `internal/app` to `internal` to `pkg`. A domain never imports another domain; shared concepts move to infrastructure, or domains coordinate through the composition root.
+Dependencies point inward: `cmd` to `internal/app` to `internal` to `pkg`. A domain never imports another domain. Shared concepts move to infrastructure, or domains coordinate through the composition root.
 
 Each layer owns one representation and none leaks:
 
@@ -60,4 +60,4 @@ Done when the gate exits 0 and no model, DTO or storage type crossed a layer bou
 - Read `references/invariants.md` when the gate reports a failure, or when scaffolding a service.
 - Error philosophy is in `go-errors`, tests in `go-testing`, general package design in `go-design`.
 
-Sources: Clean Architecture, Robert C. Martin; Domain-Driven Design, Eric Evans; Package Oriented Design, Bill Kennedy.
+Sources: *Clean Architecture* by Robert C. Martin, *Domain-Driven Design* by Eric Evans and "Package Oriented Design" by Bill Kennedy.

@@ -15,4 +15,4 @@ Edit a draft that already exists. Keep its meaning, facts, real uncertainty, ton
 
 Done when the prose has no em dash, semicolon, emoji, chatbot phrase or listed word outside its literal meaning. The audit pass ran on every paragraph, code and structured content are unchanged, and the meaning matches the draft.
 
-Sources: [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing); [humanizer](https://github.com/blader/humanizer) (MIT).
+Sources: [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) and [humanizer](https://github.com/blader/humanizer) (MIT).

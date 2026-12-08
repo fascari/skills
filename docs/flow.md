@@ -16,4 +16,4 @@ flowchart LR
     R -->|approved| K[committing-changes]
 ```
 
-An unclear task that turns out to span sessions goes from `clarify-task` to `plan-delivery`. `verify-change` runs when the change has runtime behavior the tests cannot show. Nothing is committed until you run `committing-changes`.
+An unclear task that turns out to span sessions goes from `clarify-task` to `plan-delivery`. After implementation, `verify-change` runs only when the change has runtime behavior the tests cannot show, and nothing is committed until you run `committing-changes`.

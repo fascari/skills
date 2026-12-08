@@ -5,7 +5,7 @@ description: Go concurrency rules. Load when writing or reviewing goroutines, ch
 
 # Go concurrency
 
-Use channels to coordinate work and mutexes to protect shared state. Pick by what is being solved: handing values between goroutines or signalling is a channel; guarding memory several goroutines touch is a mutex.
+Use channels to coordinate work and mutexes to protect shared state. Pick by what is being solved: handing values between goroutines or signalling calls for a channel, while guarding memory several goroutines touch calls for a mutex.
 
 ## Every goroutine can be stopped and waited on
 
@@ -65,4 +65,4 @@ Done when each goroutine has an owner that can stop and wait for it, each channe
 
 Enforced by go-gates: `init()` side effects, `os.Exit` and `log.Fatal` outside `main`, `go vet` copylocks, `go test -race`.
 
-Sources: [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0); [Effective Go](https://go.dev/doc/effective_go); the Go blog ["Share Memory By Communicating"](https://go.dev/blog/share-memory-by-communicating).
+Sources: the [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0), [Effective Go](https://go.dev/doc/effective_go) and the Go blog post ["Share Memory By Communicating"](https://go.dev/blog/share-memory-by-communicating).

@@ -28,7 +28,7 @@ Each file that declares interfaces carries its own directive at the top:
 - Set expectations through the `EXPECT()` builder. Do not use `mock.On()`.
 - Pass `mock.Anything` for `context.Context` parameters.
 - Create the mock with its constructor and `t`, so unmet expectations fail the test on cleanup.
-- Never hand-write a fake, stub or mock struct for an interface. Generated doubles stay in sync with the interface; hand-written ones drift.
+- Never hand-write a fake, stub or mock struct for an interface. Generated doubles stay in sync with the interface, while hand-written ones drift.
 
 ```go
 repo := mocks.NewRepository(t)
@@ -38,4 +38,4 @@ repo.EXPECT().Save(mock.Anything, mock.Anything).Return(nil)
 
 A test that only checks what a mock returns tests the mock. Assert on the behavior of the unit that consumed it.
 
-Sources: mockery documentation.
+Source: the [mockery documentation](https://vektra.github.io/mockery/).

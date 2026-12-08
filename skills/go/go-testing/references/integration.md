@@ -1,6 +1,6 @@
 # Integration tests
 
-Applies when a test exercises one adapter (repository, queue client) against real infrastructure. Examples assume testify suites, GORM and YAML fixtures; adapt names to your stack.
+Applies when a test exercises one adapter (repository, queue client) against real infrastructure. Examples assume testify suites, GORM and YAML fixtures, so adapt names to your stack.
 
 ## Tag
 
@@ -64,7 +64,7 @@ func (s *Suite) TestUpdate_ShouldNotAdjustWhenNoConflict() { /* ... */ }
 
 ## Database assertions
 
-Never write a raw query inline in a test body. Verify side effects through a helper in a dedicated `assert/` package; YAML stays in `testdata/`, Go helpers do not.
+Never write a raw query inline in a test body. Verify side effects through a helper in a dedicated `assert/` package. YAML stays in `testdata/`, and Go helpers do not.
 
 ```
 internal/lending/repository/
@@ -84,6 +84,6 @@ func LoanReturned(t *testing.T, db *gorm.DB, loanID string) {
 }
 ```
 
-Call the helper from the test body or from a table closure; which one is a readability choice. Delegating to the helper is not optional.
+Call the helper from the test body or from a table closure, whichever reads better. Delegating to the helper is not optional.
 
 Done when every integration file carries the build tag, no mutating table shares rows across cases, and no test body contains a raw query.

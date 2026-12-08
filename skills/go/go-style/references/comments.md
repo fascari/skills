@@ -14,8 +14,8 @@ Everything else is noise: restating a name, mandated comments, changelog or jour
 - Document an exported symbol only when its name alone cannot convey purpose or usage. Being exported is not a reason.
 - Put no inline comments in function bodies outside the three categories.
 - When the project's own linter forces a comment to exist (for example revive's `exported` rule with no config), write the shortest comment that satisfies it, in one of the three categories where possible. A comment that only restates the name is still a defect.
-- Measure what the linter forces by running the real lint on the real files, never on a comment-stripped copy. A grouped `var (...)` or `const (...)` block needs a comment on each exported name. Add comments only where that run flags them; unexported symbols, struct fields and an `Error` method on an error type never need one for the linter.
-- Write comments as plain prose. Join clauses with `and`, `so` or `because`; do not use a semicolon, a colon or an em dash as a connector.
+- Measure what the linter forces by running the real lint on the real files, never on a comment-stripped copy. A grouped `var (...)` or `const (...)` block needs a comment on each exported name. Add comments only where that run flags them, because unexported symbols, struct fields and an `Error` method on an error type never need one for the linter.
+- Write comments as plain prose. Join clauses with `and`, `so` or `because`, never with a semicolon, a colon or an em dash.
 
 ```go
 // Bad: restates the name
@@ -44,4 +44,4 @@ type Params struct {
 func (u UseCase) Execute(ctx context.Context, in Input) (Output, error)
 ```
 
-Sources: Clean Code, chapter 4 (Martin).
+Source: *Clean Code* by Robert C. Martin, chapter 4.
