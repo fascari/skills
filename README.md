@@ -4,6 +4,8 @@ Agent skills for software engineering: a language-agnostic task flow, from an un
 
 The skills are small on purpose. Each description is at most 300 characters and is the only thing always in context. The body loads when the task needs it, and the long reference material loads only when a step points to it. Everything a command can check (formatting, vet, lint, style greps, tests) runs as a script at zero model cost, so the model spends tokens on judgment only.
 
+Documentation: [felipeascari.dev/skills](https://felipeascari.dev/skills/).
+
 New here? Install, then run `/which-skill` and describe what you want to do.
 
 ## Skills
