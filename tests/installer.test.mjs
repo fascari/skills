@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -137,6 +137,26 @@ describe('providers', () => {
     assert.ok(existsSync(join(cwd, '.agents', 'skills', 'go-style', 'SKILL.md')));
   });
 
+  it('writes the Codex sidecar only for manual skills and only on a Codex target', async () => {
+    await cli('add', '--provider', 'codex', '--skill', 'committing-changes', '--skill', 'go-style');
+    const sidecar = join(agentsDir(), 'committing-changes', 'agents', 'openai.yaml');
+    assert.match(readFileSync(sidecar, 'utf8'), /allow_implicit_invocation: false/);
+    assert.equal(existsSync(join(agentsDir(), 'go-style', 'agents')), false);
+
+    await cli('add', '--provider', 'claude', '--skill', 'committing-changes');
+    assert.equal(existsSync(join(claudeDir(), 'committing-changes', 'agents')), false);
+    await cli('add', '--provider', 'copilot', '--skill', 'committing-changes');
+    assert.equal(existsSync(join(home, '.copilot', 'skills', 'committing-changes', 'agents')), false);
+  });
+
+  it('keeps the Codex sidecar through an update and keeps it unmodified', async () => {
+    await cli('add', '--provider', 'codex', '--skill', 'committing-changes');
+    const r = await cli('update', '--provider', 'codex');
+    assert.equal(r.code, 0);
+    assert.ok(existsSync(join(agentsDir(), 'committing-changes', 'agents', 'openai.yaml')));
+    assert.doesNotMatch((await cli('list', '--provider', 'codex')).out, /modified/);
+  });
+
   it('requires an explicit provider choice for every tool', async () => {
     const r = await cli('add', '--all-providers', '--skill', 'go-style', '--dry-run');
     assert.equal(r.code, 0);
@@ -145,15 +165,28 @@ describe('providers', () => {
   });
 });
 
-describe('link mode', () => {
-  it('symlinks to the checkout and removes only the link', async () => {
-    await cli('add', '--provider', 'claude', '--skill', 'go-style', '--mode', 'link');
+describe('copies only', () => {
+  it('installs a real directory and rejects the removed --mode option', async () => {
+    await cli('add', '--provider', 'claude', '--skill', 'go-style');
+    assert.equal(lstatSync(join(claudeDir(), 'go-style')).isSymbolicLink(), false);
+    const r = await cli('add', '--provider', 'claude', '--skill', 'go-style', '--mode', 'link');
+    assert.equal(r.code, 2);
+  });
+
+  it('replaces a link left by an older version and keeps its source', async () => {
+    const source = mkdtempSync(join(tmpdir(), 'fs-test-source-'));
+    writeFileSync(join(source, 'SKILL.md'), 'old');
+    mkdirSync(claudeDir(), { recursive: true });
     const dest = join(claudeDir(), 'go-style');
-    assert.ok(lstatSync(dest).isSymbolicLink());
-    const target = readlinkSync(dest);
-    await cli('remove', '--provider', 'claude', '--skill', 'go-style');
-    assert.equal(existsSync(dest), false);
-    assert.ok(existsSync(join(target, 'SKILL.md')), 'the source checkout must survive removal');
+    symlinkSync(source, dest, 'dir');
+    writeFileSync(join(claudeDir(), '.fascari-skills.json'), JSON.stringify({ installed: { 'go-style': { mode: 'link', group: 'go', sourceHash: 'x', version: '0.0.0' } } }));
+    const doctor = await cli('doctor', '--provider', 'claude');
+    assert.match(doctor.out, /go-style is a link from an older version/);
+    await cli('update', '--provider', 'claude');
+    assert.equal(lstatSync(dest).isSymbolicLink(), false);
+    assert.ok(existsSync(join(dest, 'SKILL.md')));
+    assert.ok(existsSync(join(source, 'SKILL.md')), 'the old link target must survive');
+    rmSync(source, { recursive: true, force: true });
   });
 });
 

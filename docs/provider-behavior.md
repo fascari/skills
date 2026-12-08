@@ -74,7 +74,7 @@ Observed on 2026-12-07 with OpenCode 2.4.5, one run per prompt, so treat the num
 | Claude Code | `~/.claude/skills/<name>/SKILL.md` | `.claude/skills/<name>/SKILL.md`, also nested directories |
 | Codex | `~/.agents/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` from the working directory up to the repository root |
 
-- Claude Code and Codex follow symlinked skill folders, so link mode works (`--mode link`). OpenCode: not documented.
+- Claude Code and Codex follow symlinked skill folders. OpenCode: not documented. The installer always copies, so it does not rely on this.
 - Claude Code applies precedence when names collide (enterprise over personal over project) and loads a skill reached through several paths once. Codex does not merge skills with the same name: both appear.
 - The `go-` prefix keeps these names clear of other sets. Two sets that both teach Go rules still load together and duplicate tokens, so run one set per project while comparing.
 

@@ -3,7 +3,7 @@ import { PROVIDERS, PROVIDER_NAMES, detectProviders, resolveTargets } from './pr
 
 // Interactive flow for `add`. Returns null when the user cancels.
 // Nothing is preselected for providers: the user opts in to every tool.
-export async function promptAdd({ catalog, ctx, scope, mode, show }) {
+export async function promptAdd({ catalog, ctx, scope, show }) {
   p.intro('fascari-skills');
   const detected = new Set(detectProviders(ctx.home));
 
@@ -40,27 +40,17 @@ export async function promptAdd({ catalog, ctx, scope, mode, show }) {
   });
   if (p.isCancel(skills)) return cancel();
 
-  const chosenMode = await p.select({
-    message: 'How should they be installed?',
-    initialValue: mode,
-    options: [
-      { value: 'copy', label: 'Copy', hint: 'independent files, update with the update command' },
-      { value: 'link', label: 'Link', hint: 'symlink to this checkout, edits apply immediately' },
-    ],
-  });
-  if (p.isCancel(chosenMode)) return cancel();
-
   const { targets, skipped } = resolveTargets(providers, chosenScope, ctx);
   const lines = targets.map((t) => `${show(t.dir)}  [${t.providers.join(', ')}]`);
   for (const note of skipped) lines.push(`skipped ${note.provider}: ${note.reason}`);
-  lines.push('', `${skills.length} skill(s), ${chosenMode} mode`);
+  lines.push('', `${skills.length} skill(s)`);
   p.note(lines.join('\n'), 'Plan');
 
   const confirmed = await p.confirm({ message: 'Install?' });
   if (p.isCancel(confirmed) || !confirmed) return cancel();
 
   p.outro('Installing');
-  return { providers, scope: chosenScope, mode: chosenMode, skills };
+  return { providers, scope: chosenScope, skills };
 }
 
 function cancel() {

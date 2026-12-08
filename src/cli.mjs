@@ -26,7 +26,6 @@ Options
                         There is no default: you choose which tools to touch.
   --all-providers       every provider, as an explicit opt-in
   --scope <scope>       user (default) or project
-  --mode <mode>         copy (default) or link (symlink to this checkout)
   --skill <list>        skill names or globs, e.g. 'go-*'. Naming a skill installs
                         it even when it is opt-in
   --group <name>        limit to a group, e.g. go
@@ -44,7 +43,6 @@ const OPTIONS = {
   provider: { type: 'string' },
   'all-providers': { type: 'boolean' },
   scope: { type: 'string' },
-  mode: { type: 'string' },
   skill: { type: 'string', multiple: true },
   group: { type: 'string' },
   'include-opt-in': { type: 'boolean' },
@@ -99,9 +97,7 @@ export async function run(argv, io = defaultIo()) {
   }
 
   const scope = values.scope ?? 'user';
-  const mode = values.mode ?? 'copy';
   if (!['user', 'project'].includes(scope)) return fail(io, `--scope must be user or project, got "${scope}"`);
-  if (!['copy', 'link'].includes(mode)) return fail(io, `--mode must be copy or link, got "${mode}"`);
 
   const ctx = context({ home: values.home, cwd: values.cwd });
   const catalog = loadCatalog();
@@ -124,21 +120,19 @@ export async function run(argv, io = defaultIo()) {
   if (unknown.length > 0) return fail(io, `unknown provider "${unknown[0]}". Choose from: ${PROVIDER_NAMES.join(', ')}`);
 
   let skills;
-  let finalMode = mode;
   let finalScope = scope;
   if ((command === 'add' || command === 'install') && providers.length === 0) {
     if (!io.isTTY) {
       return fail(io, `no provider selected. Pass --provider ${PROVIDER_NAMES.join('|')} or --all-providers`);
     }
     const { promptAdd } = await import('./tui.mjs');
-    const answer = await promptAdd({ catalog, ctx, scope, mode, show });
+    const answer = await promptAdd({ catalog, ctx, scope, show });
     if (!answer) {
       io.out('cancelled');
       return 130;
     }
     providers = answer.providers;
     finalScope = answer.scope;
-    finalMode = answer.mode;
     skills = catalog.skills.filter((s) => answer.skills.includes(s.name));
   }
   if (providers.length === 0) {
@@ -155,7 +149,7 @@ export async function run(argv, io = defaultIo()) {
         includeOptIn: values['include-opt-in'],
       });
       if (skills.length === 0) return fail(io, 'no skills selected');
-      const { results, skipped } = applyInstall({ ...common, mode: finalMode, skills }, ctx);
+      const { results, skipped } = applyInstall({ ...common, skills }, ctx);
       printRows(io, results, skipped, show);
       return 0;
     }

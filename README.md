@@ -38,7 +38,7 @@ The installer needs Node 22.12 or newer. It is not published to npm; run it stra
 npx github:fascari/skills add
 ```
 
-On a terminal this opens an interactive prompt: pick the tools, the scope, the skills and the mode, review the plan, confirm. Without a terminal, pass flags:
+On a terminal this opens an interactive prompt: pick the tools, the scope and the skills, review the plan, confirm. Without a terminal, pass flags:
 
 ```bash
 npx github:fascari/skills add --provider claude,codex
@@ -85,7 +85,7 @@ What the installer guarantees:
 - **One copy per directory.** Providers that share a directory are written once. OpenCode also scans the Claude Code and Codex directories and keeps one definition per skill id, so selecting it together with either of those skips its own copy. That avoids an older copy shadowing a newer one.
 - **Your edits are safe.** Every install records a content hash. `update` and `remove` leave a skill you edited alone unless you pass `--force`.
 - **Nothing foreign is overwritten.** A skill directory it did not create is skipped.
-- **Link mode.** `--mode link` symlinks to a checkout, so edits to the skills apply immediately. Remove deletes only the link.
+- **Always a copy.** Skills are copied into the provider directory, so they do not depend on the checkout or the `npx` cache. `update` refreshes the copies, and a link left by an older version becomes a copy.
 - **Dry run.** `--dry-run` shows what would change and writes nothing.
 
 ## How the skills are built

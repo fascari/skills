@@ -23,8 +23,8 @@ function collect(dir, prefix = '') {
 }
 
 // Content hash of a skill directory: path, length and content of every file in
-// sorted order, with CRLF normalized in text files. Stable across copy and link
-// installs, so it detects local edits.
+// sorted order, with CRLF normalized in text files. Stable across installs, so
+// it detects local edits.
 export function hashDir(dir) {
   const files = collect(dir).sort((a, b) => Buffer.compare(Buffer.from(a.rel), Buffer.from(b.rel)));
   const hash = createHash('sha256');

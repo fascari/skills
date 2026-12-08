@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, lstatSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, unlinkSync, lstatSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { hashDir, lexists } from './hash.mjs';
@@ -56,7 +56,17 @@ function copyDir(src, dest) {
   });
 }
 
-function installOne({ skill, srcRoot, destDir, mode, manifest, force, dryRun, version }) {
+// Codex ignores `disable-model-invocation` in SKILL.md. It reads the same
+// intent from agents/openai.yaml, so the installer writes that sidecar for a
+// Codex target and the kit keeps one source of truth, the frontmatter.
+function writeCodexSidecar(dest, skill) {
+  const file = join(dest, 'agents', 'openai.yaml');
+  if (skill.invocation !== 'user' || existsSync(file)) return;
+  mkdirSync(join(dest, 'agents'), { recursive: true });
+  writeFileSync(file, 'policy:\n  allow_implicit_invocation: false\n');
+}
+
+function installOne({ skill, srcRoot, destDir, providers = [], manifest, force, dryRun, version }) {
   const src = join(srcRoot, skill.path);
   const dest = join(destDir, skill.name);
   const entry = manifest.installed[skill.name];
@@ -71,12 +81,9 @@ function installOne({ skill, srcRoot, destDir, mode, manifest, force, dryRun, ve
       if (current !== entry.hash) {
         return { skill: skill.name, action: 'skipped', reason: 'modified locally (use --force)' };
       }
-      if (mode === 'copy' && entry.sourceHash === srcHash) {
+      if (entry.sourceHash === srcHash) {
         return { skill: skill.name, action: 'unchanged' };
       }
-    }
-    if (entry && entry.mode === 'link' && mode === 'link' && isLink(dest)) {
-      return { skill: skill.name, action: 'unchanged' };
     }
   }
 
@@ -85,13 +92,9 @@ function installOne({ skill, srcRoot, destDir, mode, manifest, force, dryRun, ve
 
   mkdirSync(destDir, { recursive: true });
   if (lexists(dest)) removePath(dest);
-  if (mode === 'link') {
-    symlinkSync(src, dest, 'dir');
-    manifest.installed[skill.name] = { mode, group: skill.group, sourceHash: srcHash, version };
-  } else {
-    copyDir(src, dest);
-    manifest.installed[skill.name] = { mode, group: skill.group, hash: hashDir(dest), sourceHash: srcHash, version };
-  }
+  copyDir(src, dest);
+  if (providers.includes('codex')) writeCodexSidecar(dest, skill);
+  manifest.installed[skill.name] = { mode: 'copy', group: skill.group, hash: hashDir(dest), sourceHash: srcHash, version };
   return { skill: skill.name, action };
 }
 
@@ -107,7 +110,8 @@ export function planInstall({ providers, scope = 'user' }, ctx) {
 }
 
 // Re-installs every skill recorded in each target's manifest from the current
-// source, keeping the mode it was installed with. Locally edited copies are kept.
+// source as a copy. Locally edited copies are kept, and a skill recorded as a
+// link by an older version becomes a copy.
 export function applyUpdate({ providers, scope = 'user', catalog, force = false, dryRun = false, srcRoot = SOURCE_ROOT }, ctx) {
   const { targets, skipped } = resolveTargets(providers, scope, ctx);
   const version = packageVersion(srcRoot);
@@ -121,7 +125,7 @@ export function applyUpdate({ providers, scope = 'user', catalog, force = false,
         rows.push({ skill: name, action: 'skipped', reason: 'no longer in the catalog' });
         continue;
       }
-      rows.push(installOne({ skill, srcRoot, destDir: target.dir, mode: entry.mode, manifest, force, dryRun, version }));
+      rows.push(installOne({ skill, srcRoot, destDir: target.dir, providers: target.providers, manifest, force, dryRun, version }));
     }
     if (!dryRun) writeManifest(target.dir, manifest);
     results.push({ ...target, rows });
@@ -129,14 +133,14 @@ export function applyUpdate({ providers, scope = 'user', catalog, force = false,
   return { results, skipped };
 }
 
-export function applyInstall({ providers, scope = 'user', mode = 'copy', skills, force = false, dryRun = false, srcRoot = SOURCE_ROOT }, ctx) {
+export function applyInstall({ providers, scope = 'user', skills, force = false, dryRun = false, srcRoot = SOURCE_ROOT }, ctx) {
   const { targets, skipped } = resolveTargets(providers, scope, ctx);
   const version = packageVersion(srcRoot);
   const results = [];
   for (const target of targets) {
     const manifest = readManifest(target.dir);
     const rows = skills.map((skill) =>
-      installOne({ skill, srcRoot, destDir: target.dir, mode, manifest, force, dryRun, version }),
+      installOne({ skill, srcRoot, destDir: target.dir, providers: target.providers, manifest, force, dryRun, version }),
     );
     if (!dryRun) writeManifest(target.dir, manifest);
     results.push({ ...target, rows });
@@ -206,6 +210,7 @@ export function doctor({ scope = 'user' } = {}, ctx) {
     for (const [skill, entry] of Object.entries(manifest.installed)) {
       const dest = join(dir, skill);
       if (!lexists(dest)) findings.push(`${provider.label}: ${skill} is in the manifest but missing from ${dir}`);
+      else if (entry.mode === 'link') findings.push(`${provider.label}: ${skill} is a link from an older version, run add or update to replace it with a copy`);
       else if (entry.mode === 'copy' && hashDir(dest) !== entry.hash) findings.push(`${provider.label}: ${skill} was modified locally`);
       if (!visible.has(skill)) visible.set(skill, []);
       visible.get(skill).push({ provider: name, dir });
