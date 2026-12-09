@@ -22,7 +22,7 @@
       "path": "skills/engineering/implement-task",
       "default": true,
       "invocation": "user",
-      "description": "Implement a clear ticket, accepted plan increment or agreed behavior. Follow the project's rules, build test-first at agreed test points, run the project's checks, and hand the diff to a fresh-context review."
+      "description": "Implement a clear ticket, an issue of a saved spec or agreed behavior. Follow the project's rules, build test-first at agreed test points, run the project's checks, audit the diff against the loaded rules, and hand it to a fresh-context review."
     },
     {
       "name": "plan-delivery",
@@ -38,7 +38,7 @@
       "path": "skills/engineering/review-change",
       "default": true,
       "invocation": "model",
-      "description": "Review a diff, branch or pull request in any language on two axes, requirements and standards, using fresh-context reviewers. Load when asked to review changes or a PR. Uses go-review for the standards of Go code."
+      "description": "Review a diff, branch or pull request, your own or a teammate's, in any language on two axes, requirements and standards, using fresh-context reviewers. Load when asked to review changes or a PR. Read-only on a PR, with suggested comments. Uses go-review for Go."
     },
     {
       "name": "setup-tracker",

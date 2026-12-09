@@ -35,6 +35,8 @@ Every skill paraphrases published work without copying any passage, and each one
 | Beck, Kent. "How deep are your unit tests?" Answer on Stack Overflow, 2008. | `go-testing` |
 | Beams, Chris. ["How to Write a Git Commit Message"](https://cbea.ms/git-commit/). 2014. | `committing-changes` |
 | Osmani, Addy. ["How the Claude Code team thinks about verification"](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification.md). 2026. | `verify-change` |
+| Google. ["The Standard of Code Review"](https://google.github.io/eng-practices/review/reviewer/standard.html) and ["Navigating a CL in review"](https://google.github.io/eng-practices/review/reviewer/navigate.html). Google Engineering Practices. | `review-change` |
+| [Conventional Comments](https://conventionalcomments.org/). | `review-change` |
 | Wikipedia contributors. ["Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Wikipedia. | `remove-ai-tells` |
 
 ## Skill sets and tools
