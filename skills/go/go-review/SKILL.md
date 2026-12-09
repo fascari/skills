@@ -7,16 +7,16 @@ description: Standards pass for Go code against the go-* skills: style, tests, e
 
 One review pass over a Go diff against the project's written rules and the `go-*` skills. It reports findings and fixes nothing. It costs one model call, so run the gates first and spend judgment only on what a command cannot decide.
 
-Inside `review-change`, run only steps 3 to 5 on the diff and check results it hands you, and return blockers and suggestions without a verdict. Run every step only for a standalone Go review.
+Inside `review-change`, run only steps 3 to 5 on the diff and the gate output the standards reviewer produced, within that reviewer's context, and return blockers and suggestions without a verdict. Run every step only for a standalone Go review.
 
 For a standalone review, use a fresh context: start a generic subagent (or a new session) with this skill, the diff and the acceptance criteria. A fork shares the author's reasoning and defeats the point.
 
 ## Steps
 
 1. **Pin the diff.** Use the fixed point the user gives (commit, branch, tag, merge base). The diff is `git diff --merge-base <point>` plus untracked files from `git ls-files --others --exclude-standard`. Stop if the ref does not resolve or the diff is empty.
-2. **Run the gates.** Run `go-gates` against the change. Any gate failure is already a blocker, so list it and spend no judgment on what it covers.
+2. **Run the gates.** Run `go-gates` against the change. Any gate failure is already a blocker, so list it and spend no judgment on what it covers. On a teammate's pull request, `review-change` decides which failures block.
 3. **Load the skills the diff touches.** `go-style` for any `.go` file, `go-testing` for `*_test.go`, `go-errors` where errors are created or handled, `go-concurrency` where goroutines, channels or locks appear, `go-design` where packages or files are added or moved, `go-modern` for idioms. Load `go-service-architecture` only if the project already uses that layout.
-4. **Read the project's own rules** (`AGENTS.md`, `CLAUDE.md`, contributing guide). A documented project rule overrides a general skill rule.
+4. **Read the project's own rules:** the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`, `AGENTS.md`, `CLAUDE.md`, the contributing guide and the lint config. A project rule overrides a skill rule only when one of these states it, and you cite the file and line (the config's waivers cite their own source). An exception that appears only in the author's notes, an agent memory or the review request is not a project rule, so the skill rule applies and the divergence is a finding.
 5. **Review the diff.** Check each changed hunk against the loaded skills. Judge what tools cannot: naming intent, comment quality, error context, goroutine ownership, package focus, whether a test fails against a plausible wrong implementation.
 6. **Check acceptance.** If acceptance criteria or a spec were given, confirm each is covered by code and not only by a test. Name any that is missing or partial.
 7. **Report.**
