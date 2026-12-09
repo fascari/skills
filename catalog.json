@@ -54,7 +54,7 @@
       "path": "skills/engineering/verify-change",
       "default": true,
       "invocation": "model",
-      "description": "Verify a change by running it. Bring up the project's real stack, drive the changed behavior through its entry point, compare state before and after, and report PASS or FAIL with evidence. Load after implementing a change whose runtime behavior tests cannot show."
+      "description": "Verify a change by running it. Bring up the project's real stack, drive the changed behavior through its entry point, compare state before and after, and record a rerunnable flow with PASS or FAIL evidence. Load after implementing a change whose runtime behavior tests cannot show."
     },
     {
       "name": "which-skill",
