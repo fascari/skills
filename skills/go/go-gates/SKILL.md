@@ -1,6 +1,6 @@
 ---
 name: go-gates
-description: Run deterministic quality gates on a Go change at zero model cost: gofmt, go vet, golangci-lint, style greps and scoped tests. Load after writing or editing Go code, before reporting done, and before a review.
+description: Run deterministic quality gates on a Go change at zero model cost: gofmt, go vet, the project's lint, golangci-lint, style greps, scoped tests and optional IDE inspections. Load after writing or editing Go code, before reporting done, and before a review.
 ---
 
 # Go gates
@@ -9,23 +9,31 @@ Commands decide pass or fail. A model verdict never replaces a build, a vet run,
 
 ## Run
 
+Read the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md` first (written by `setup-go-skills`). Pass its lint command and its waivers, so both the project's rules and these rules apply and the project wins only where it recorded a convention.
+
 ```bash
-bash <skill-dir>/scripts/check.sh            # packages changed against HEAD
+bash <skill-dir>/scripts/check.sh --repo-lint "<lint command>" --waive "<codes and linters>"
 bash <skill-dir>/scripts/check.sh --base main --race
+bash <skill-dir>/scripts/check.sh --base origin/main --added-only   # a pull request: findings on added lines only
 bash <skill-dir>/scripts/check.sh --all --integration
 ```
 
-Run it from the module root or pass `--root`. Exit 0 means no gate failed.
+Run it from the module root or pass `--root`. Exit 0 means no gate failed, 1 that one did, and 2 a usage error such as an unknown `--base` ref, where no gate ran. Treat 2 as not checked, never as a pass. Without a config, run without the two flags and suggest `/setup-go-skills`.
 
 | Gate | What it runs | Pass when |
 |---|---|---|
 | format | `gofmt -l` on changed files | no file listed |
 | vet | `go vet` on changed packages | exit 0 |
-| lint | `golangci-lint run` on changed packages, using the project's config | exit 0 |
+| project lint | the command from `--repo-lint`, the one the project's CI runs | exit 0 |
+| golangci-lint | the project's golangci config, or `golangci.example.yml` when it has none, never golangci's bare defaults | exit 0 |
 | style greps | `scripts/style-greps.sh` | no HARD finding |
 | tests | `go test -count=1` on changed packages, `-race` and `-tags integration` on request | exit 0 |
 
-The project's own commands win. If the Makefile or CI runs a different lint or test command, run that as well and treat its result as the gate.
+A waiver turns only the listed style code or linter, or `golangci-lint` for the whole gate, into a warning. Everything else that fails is a failure, including rules the project never addressed. Waive only what the config records. Never waive on your own judgment during a task.
+
+## IDE inspections
+
+When the `## IDE` section of `~/.config/agent-skills/user.md` names a JetBrains MCP server, its tools are available in this session and the IDE has the changed code open (never in a pull request review of another branch), run `get_file_problems` with `errorsOnly: false` on every changed file and treat each warning as a finding. `lint_files` drops findings below warning level, so it does not replace this. Without the config or the tools, report the step as skipped.
 
 ## Style greps
 
@@ -37,21 +45,25 @@ The project's own commands win. If the Makefile or CI runs a different lint or t
 | S2 | HARD | `export_test.go` or `_internal_test.go` |
 | S3 | HARD | testify `assert.` calls in tests |
 | S6 | HARD | single-line table rows |
-| S7 | HARD | hand-written fake, stub or mock structs |
+| S7 | HARD, WARN | hand-written fake, stub or mock structs. HARD when the project configures mockery or mockgen |
 | S8 | HARD | `os.Exit` or `log.Fatal` outside package main |
+| S13 | HARD | a function or closure body on its signature line |
+| S14 | HARD | a pointer helper such as `ptr(v)` on Go 1.26 or later |
+| S15 | HARD | `append(append(...))` on Go 1.22 or later |
+| S16 | HARD | `context.Background()` or `context.TODO()` in a test on Go 1.24 or later |
+| S17 | HARD | a literal with several fields on one line |
 | S4, S5 | WARN | `time.Sleep` in a unit test, `time.Now` in a test |
 | S9, S10 | WARN | ticket ids in test names, bare integer keys |
 | S11 | WARN | package doc comments |
-| S12 | WARN | legacy idioms, confirm `go.mod` allows the replacement |
-| S13 | WARN | bodies collapsed onto the signature line, may also match struct literals |
+| S12 | WARN | other legacy idioms, confirm `go.mod` allows the replacement |
 
 ## Lint configuration
 
-`golangci.example.yml` encodes the rules a linter can enforce (`errorlint`, `forcetypeassert`, `gosec` G115, `predeclared`, `revive`, `testifylint`, `thelper`, `gofumpt`). Copy it to the project when none exists. Prefer enforcing a rule here to repeating it in a prompt.
+`golangci.example.yml` encodes the rules a linter can enforce: `errorlint`, `forcetypeassert`, `gochecknoinits`, `gochecknoglobals`, `gosec` G115, `predeclared`, `revive` with its defaults plus `use-any`, `testifylint`, `thelper`, `gofumpt` and `gci` import groups. Copy it to the project when none exists. Prefer enforcing a rule here to repeating it in a prompt.
 
 ## Reporting
 
-State the result of each gate, quote the first failing lines, and say which gates were skipped and why. A skipped gate is not a pass. If `golangci-lint` is missing, say so.
+State the result of each gate, quote the first failing lines, and say which gates were skipped and why. A skipped gate is not a pass. Each gate prints at most 40 lines, and the summary names the log file with the full output. Read it before reporting a count.
 
 ## Repair loop
 
@@ -59,6 +71,6 @@ Fix the failure, rerun the same gate, then the rest. A gate that still fails aft
 
 A check that matched no files proves nothing. If a script targets paths the project does not have, report that instead of PASS.
 
-Done when every gate reports PASS or an explained SKIPPED.
+Done when every gate reports PASS or an explained SKIPPED, the IDE inspections ran or were reported as skipped, and no failure was set aside without a recorded waiver.
 
 For a service in the layered layout, also run the conformance gate of `go-service-architecture`.

@@ -1,27 +1,32 @@
 # Example golangci-lint v2 configuration that encodes the go-* rules a linter can
 # enforce, so they cost no prompt tokens. Copy to .golangci.yml and adjust.
+# go-gates uses this file when the project has no golangci config of its own.
 # Validate with: golangci-lint config verify
 version: "2"
 
 linters:
   default: standard
   enable:
-    - errorlint        # errors.Is and errors.As instead of == and type switches
-    - forcetypeassert  # comma-ok type assertions
+    - errorlint         # errors.Is and errors.As instead of == and type switches
+    - forcetypeassert   # comma-ok type assertions
+    - gochecknoglobals  # no mutable package-level variables
+    - gochecknoinits    # no init functions
     - gocyclo
-    - gosec            # includes G115, integer narrowing
-    - predeclared      # no shadowing of built-in identifiers
-    - revive           # naming, receivers, initialisms, sentinel prefixes
-    - testifylint      # require over assert, expected and actual order
-    - thelper          # t.Helper() in test helpers
+    - gosec             # includes G115, integer narrowing
+    - predeclared       # no shadowing of built-in identifiers
+    - revive            # naming, receivers, initialisms, sentinel prefixes, any
+    - testifylint       # require over assert, expected and actual order
+    - thelper           # t.Helper() in test helpers
   settings:
     gocyclo:
       min-complexity: 15
     revive:
+      # An explicit rule list replaces revive's defaults, so keep them on.
+      enable-default-rules: true
       rules:
-        - name: var-naming
-        - name: receiver-naming
-        - name: error-naming
+        - name: use-any
+        - name: early-return
+        - name: superfluous-else
         - name: exported
           disabled: true   # comments follow the go-style comment rules
         - name: package-comments
@@ -31,9 +36,16 @@ linters:
     rules:
       - path: _test\.go
         linters:
+          - gochecknoglobals
           - gosec
 
 formatters:
   enable:
+    - gci       # imports in three groups: standard, third-party, this module
     - gofumpt
-    - goimports
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+        - localmodule

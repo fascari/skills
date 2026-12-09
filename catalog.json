@@ -118,7 +118,7 @@
       "path": "skills/go/go-gates",
       "default": true,
       "invocation": "model",
-      "description": "Run deterministic quality gates on a Go change at zero model cost: gofmt, go vet, golangci-lint, style greps and scoped tests. Load after writing or editing Go code, before reporting done, and before a review."
+      "description": "Run deterministic quality gates on a Go change at zero model cost: gofmt, go vet, the project's lint, golangci-lint, style greps, scoped tests and optional IDE inspections. Load after writing or editing Go code, before reporting done, and before a review."
     },
     {
       "name": "go-modern",

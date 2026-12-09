@@ -6,7 +6,12 @@ import (
 )
 
 func TestFind_ShouldReturnLoanWhenPresent(t *testing.T) {
-	loans := []Loan{{ID: "loan-1", Status: "active"}}
+	loans := []Loan{
+		{
+			ID:     "LOAN001",
+			Status: "active",
+		},
+	}
 	tests := []struct {
 		name string
 		id   string
@@ -15,12 +20,15 @@ func TestFind_ShouldReturnLoanWhenPresent(t *testing.T) {
 	}{
 		{
 			name: "should return the loan when present",
-			id:   "loan-1",
-			want: Loan{ID: "loan-1", Status: "active"},
+			id:   "LOAN001",
+			want: Loan{
+				ID:     "LOAN001",
+				Status: "active",
+			},
 		},
 		{
 			name: "should return not found when absent",
-			id:   "loan-9",
+			id:   "LOAN009",
 			err:  ErrNotFound,
 		},
 	}

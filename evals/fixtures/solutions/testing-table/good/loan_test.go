@@ -17,18 +17,32 @@ func TestLoanRenew_ShouldApplyRenewalRules(t *testing.T) {
 	}{
 		{
 			name: "should extend the due date",
-			loan: Loan{ID: "loan-1", DueAt: due},
-			want: Loan{ID: "loan-1", DueAt: due.Add(loanPeriod), Renewals: 1},
+			loan: Loan{
+				ID:    "LOAN001",
+				DueAt: due,
+			},
+			want: Loan{
+				ID:       "LOAN001",
+				DueAt:    due.Add(loanPeriod),
+				Renewals: 1,
+			},
 		},
 		{
 			name: "should reject a loan at the renewal limit",
-			loan: Loan{ID: "loan-1", DueAt: due, Renewals: maxRenewals},
-			err:  ErrRenewalLimit,
+			loan: Loan{
+				ID:       "LOAN001",
+				DueAt:    due,
+				Renewals: maxRenewals,
+			},
+			err: ErrRenewalLimit,
 		},
 		{
 			name: "should reject an overdue loan",
-			loan: Loan{ID: "loan-1", DueAt: now.Add(-time.Hour)},
-			err:  ErrOverdue,
+			loan: Loan{
+				ID:    "LOAN001",
+				DueAt: now.Add(-time.Hour),
+			},
+			err: ErrOverdue,
 		},
 	}
 	for _, tt := range tests {
