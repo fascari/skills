@@ -15,14 +15,16 @@ Assign a call or iterator result to a named variable before ranging over it (see
 |---|---|---|
 | `v := 42; &v` | `new(42)` | 1.26 |
 | `&T{field: val}` for a pointer value | `new(T{field: val})` | 1.26 |
+| a pointer helper such as `func ptr[T any](v T) *T { return &v }`, and its calls | `new(v)`, and delete the helper | 1.26 |
 | `errors.As(err, &target)` | `errors.AsType[T](err)` | 1.26 |
 | `wg.Add(1); go func(){ defer wg.Done(); f() }()` | `wg.Go(f)` | 1.25 |
-| `context.WithCancel(context.Background())` in tests | `t.Context()` | 1.24 |
+| `context.Background()`, `context.TODO()` or `context.WithCancel(context.Background())` in a test | `t.Context()` | 1.24 |
 | `for i := 0; i < b.N; i++` in a benchmark | `for b.Loop()` | 1.24 |
 | `json:",omitempty"` on time, structs, slices, maps | `json:",omitzero"` | 1.24 |
 | `strings.Split` in a range | `strings.SplitSeq`, `FieldsSeq` | 1.24 |
 | `for i := 0; i < n; i++` | `for i := range n` | 1.22 |
 | chain of `if x == "" { x = fallback }` | `cmp.Or(a, b, c)` | 1.22 |
+| `append(append(a, b...), c...)` or a loop that joins slices | `slices.Concat(a, b, c)` | 1.22 |
 | `reflect.TypeOf((*T)(nil)).Elem()` | `reflect.TypeFor[T]()` | 1.22 |
 | manual loop collecting map keys | `slices.Sorted(maps.Keys(m))` | 1.23 |
 | `mux.HandleFunc("/api/", h)` with manual method and id parsing | `mux.HandleFunc("GET /api/{id}", h)` and `r.PathValue("id")` | 1.22 |
@@ -42,9 +44,12 @@ Assign a call or iterator result to a named variable before ranging over it (see
 ## Examples of the newest entries
 
 ```go
-// 1.26: pointer to any value, type inferred
+// 1.26: pointer to any value, type inferred, no helper
 cfg := Config{Timeout: new(30)}
-resp := new(CheckoutResponse{OK: true, ID: id})
+resp := new(CheckoutResponse{
+    OK: true,
+    ID: id,
+})
 
 // 1.26: type-safe error matching
 if pathErr, ok := errors.AsType[*os.PathError](err); ok {
@@ -54,19 +59,28 @@ if pathErr, ok := errors.AsType[*os.PathError](err); ok {
 // 1.25: goroutine tied to a WaitGroup
 var wg sync.WaitGroup
 for _, item := range items {
-    wg.Go(func() { process(item) })
+    wg.Go(func() {
+        process(item)
+    })
 }
 wg.Wait()
 
 // 1.24: test context, benchmark loop, ranging a named iterator
 ctx := t.Context()
-for b.Loop() { doWork() }
+for b.Loop() {
+    doWork()
+}
 parts := strings.SplitSeq(s, ",")
-for part := range parts { process(part) }
+for part := range parts {
+    process(part)
+}
+
+// 1.22: join slices
+all := slices.Concat(defaults, overrides, extra)
 ```
 
 Never write a redundant cast like `new(int(0))`. When fixing a test file, update every legacy idiom in it, including old ones, in the same edit.
 
 Done when no changed line uses a legacy pattern that the project's Go version has a replacement for.
 
-Enforced by go-gates: advisory scan for `wg.Add(1)`, `interface{}`, `errors.As(`, `sort.Slice(`, `time.Now().Sub(`, three-clause integer loops.
+Enforced by go-gates as failures when `go.mod` allows the replacement: pointer helpers, nested `append`, background contexts in tests, and `interface{}` through lint. Reported as warnings: `wg.Add(1)`, `errors.As(`, `sort.Slice(`, `time.Now().Sub(`, three-clause integer loops.

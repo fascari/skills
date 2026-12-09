@@ -21,7 +21,7 @@ Every unit test is fast, independent, repeatable, self-validating and timely.
 - The predicate describes the observable outcome and holds for every row of a table. If rows assert opposite behaviors, split the function or use a neutral predicate (`ShouldDispatchByAvailability`).
 - Keep the predicate short. Drop context the group already implies and drop implementation detail (`ShouldCallFilteredRepoMethod`). A name past about 50 characters means a qualifier belongs in the subtest name.
 - Name scenarios by behavior. Ticket ids never appear in test names, fixtures or payload filenames. Put an essential real-world identifier in a comment next to the fixture.
-- When a field has a production format (UUID, prefixed code), use that format with a numeric suffix (`MEM001`, `MEM002`) instead of `member-A`.
+- When a field has a production format (UUID, prefixed code), use that format with a numeric suffix (`MEM001`, `MEM002`) instead of `member-A`. Find the real format in the code or fixtures before choosing one.
 - Primary and foreign keys come from a named constant or a factory output. Leave a key you do not care about at zero.
 - Give fields of the same type distinct values so a swap between them fails.
 
@@ -56,7 +56,7 @@ Compare against a complete expected value. Field-by-field checks silently miss n
 ```go
 // Bad
 require.Len(t, got, 1)
-require.Equal(t, "book-1", got[0].BookID)
+require.Equal(t, "BOOK001", got[0].BookID)
 
 // Good
 require.Equal(t, []domain.Loan{ActiveLoan()}, got)
@@ -72,6 +72,7 @@ Cover the critical path: the happy path, the few cases that change what a caller
 
 - Skip a second test for a branch another test covers, one row per bound of a range check, and tests of shared helpers or library behavior.
 - Skip code that only copies fields, wires collaborators or returns a constant. First check whether the type system can make the mistake impossible.
+- Keep a unit test in its layer. Prove a mapping or a client through its own interface with mocks, never by starting a server, an SDK session or a fake upstream. That is an integration or e2e test.
 - Never write a tautology: if a stub returning the expected value would pass the test, delete the test. Enum parse round trips are tautologies unless the parser transforms input (case folding, aliases, format parsing).
 - A surviving mutant on a critical-path suite is acceptable. Name it in the report and do not add tests to chase it.
 
@@ -85,6 +86,6 @@ Done when every kept test fails against a plausible wrong implementation and non
 - Read `references/e2e-http.md` when testing an assembled HTTP service from its public edge.
 - Use `go-modern` for idioms in test files.
 
-Enforced by go-gates: `time.Sleep` and `time.Now` in unit tests, hand-written fake, stub or mock structs, bare integer primary keys, ticket ids in test names, `assert` calls, single-line table rows, `export_test.go` and `_internal_test.go` files.
+Enforced by go-gates as failures: `assert` calls, single-line table rows, `export_test.go` and `_internal_test.go` files, and hand-written doubles when the project generates mocks. Reported as warnings: `time.Sleep` and `time.Now` in unit tests, bare integer keys, ticket ids in names.
 
 Sources: [Google Go Style Guide](https://google.github.io/styleguide/go/).

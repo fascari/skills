@@ -20,7 +20,7 @@ internal/lending/test/
             └── payload/       request body for write operations
 ```
 
-Keep one generic, dependency-free harness per repository, built on `net/http/httptest`: an upstream stub server, an API server, `GET` and `POST` helpers returning `Response{Status, Body}`, and `RequireJSON(status, golden, response)`. The harness absorbs the boilerplate, so no HTTP-assertion library is needed.
+Keep one generic, dependency-free harness per repository, built on `net/http/httptest`: an upstream stub server, an API server, `GET` and `POST` helpers returning `Response{Status, Body}`, and `RequireJSON(status, golden, response)`. The harness absorbs the boilerplate. Add no HTTP-assertion library such as `httpexpect`.
 
 When the service has real infrastructure behind it, tag every file `//go:build integration`. When it can run in-process (an `httptest` fake per upstream, an in-memory fake for a cache, the real router chain), the suite needs no tag and no Docker.
 
@@ -50,6 +50,7 @@ func (s *CheckoutSuite) TestCheckout_ShouldReturnLoan() {
 - Keep the shared suite limited to what several consumers use. A helper serving one test package lives beside that package's scenario file.
 - Test files hold only scenarios: stub the upstream, act, assert. Wiring, request building, decoding, golden comparison and transport live in the suite package.
 - Build the app through the production entry points, from an env file with placeholders for stub addresses. Adding an upstream then adds lines to the env file and no suite code.
+- The env file defines every variable the CI env file defines. A missing one is read from the developer's shell and makes the suite depend on the machine.
 - Compare whole results with goldens embedded per test package (`//go:embed testdata`), so any extra or missing field fails with a diff. Regenerate golden files with an `-update` flag instead of writing them by hand.
 - Prove a scenario can fail. After the suite is green, break the behavior it guards (unregister a handler, drop a middleware, accept an extra input), watch it go red, then restore. A mutation that does not compile proves nothing, so make it compile.
 

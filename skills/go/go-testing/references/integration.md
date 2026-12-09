@@ -22,7 +22,9 @@ type RepositorySuite struct {
     repo repository.Repository
 }
 
-func TestRepositorySuite(t *testing.T) { testsuite.Run(t, &RepositorySuite{}) }
+func TestRepositorySuite(t *testing.T) {
+    testsuite.Run(t, &RepositorySuite{})
+}
 
 func (s *RepositorySuite) SetupSuite() {
     s.Suite.SetupSuite()
@@ -31,7 +33,7 @@ func (s *RepositorySuite) SetupSuite() {
 }
 
 func (s *RepositorySuite) TestFindByID_ShouldReturnLoanWhenExists() {
-    got, err := s.repo.FindByID(context.Background(), testdata.LoanID)
+    got, err := s.repo.FindByID(s.T().Context(), testdata.LoanID)
     s.Require().NoError(err)
     s.Require().Equal(testdata.ActiveLoan(), got)
 }
@@ -55,11 +57,17 @@ The suite reloads fixtures once per `Test...` method, not per subtest. Subtests 
 
 ```go
 // Bad: rows mutate the same record, so later rows are forced onto other records
-func (s *Suite) TestUpdate_ShouldAdjustRelatedRecord() { /* table of mutating rows */ }
+func (s *Suite) TestUpdate_ShouldAdjustRelatedRecord() {
+    // table of mutating rows
+}
 
 // Good: separate methods, fresh fixtures, same rows
-func (s *Suite) TestUpdate_ShouldAdjustWhenOverlapping()   { /* ... */ }
-func (s *Suite) TestUpdate_ShouldNotAdjustWhenNoConflict() { /* ... */ }
+func (s *Suite) TestUpdate_ShouldAdjustWhenOverlapping() {
+    // ...
+}
+func (s *Suite) TestUpdate_ShouldNotAdjustWhenNoConflict() {
+    // ...
+}
 ```
 
 ## Database assertions

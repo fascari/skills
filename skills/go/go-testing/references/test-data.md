@@ -52,11 +52,19 @@ const (
 )
 
 func ActiveLoan() domain.Loan {
-    return domain.Loan{ID: LoanID, MemberID: MemberID, Status: domain.StatusActive}
+    return domain.Loan{
+        ID:       LoanID,
+        MemberID: MemberID,
+        Status:   domain.StatusActive,
+    }
 }
 
 func ReturnedLoan() domain.Loan {
-    return domain.Loan{ID: LoanID, MemberID: MemberID, Status: domain.StatusReturned}
+    return domain.Loan{
+        ID:       LoanID,
+        MemberID: MemberID,
+        Status:   domain.StatusReturned,
+    }
 }
 ```
 

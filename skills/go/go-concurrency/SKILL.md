@@ -17,8 +17,12 @@ go worker.Run()
 
 // Good: cancel it, wait for it, observe its error
 g, ctx := errgroup.WithContext(ctx)
-g.Go(func() error { return worker.Run(ctx) })
-if err := g.Wait(); err != nil { ... }
+g.Go(func() error {
+    return worker.Run(ctx)
+})
+if err := g.Wait(); err != nil {
+    return err
+}
 ```
 
 Start no goroutine from `init()`. It runs before `main`, before flags are parsed, before the program decided it wants that goroutine. A loop that serves a channel selects on `ctx.Done()` so cancellation ends it.

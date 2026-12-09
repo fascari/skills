@@ -32,7 +32,7 @@ Each file that declares interfaces carries its own directive at the top:
 
 ```go
 repo := mocks.NewRepository(t)
-repo.EXPECT().FindByID(mock.Anything, "loan-1").Return(activeLoan(), nil)
+repo.EXPECT().FindByID(mock.Anything, testdata.LoanID).Return(testdata.ActiveLoan(), nil)
 repo.EXPECT().Save(mock.Anything, mock.Anything).Return(nil)
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: go-design
-description: Go package and file design. Load when creating or splitting a package or file, naming a package, choosing where a type lives, deciding dependency direction between packages, or reviewing package boundaries.
+description: Go package and file design. Load every time a change creates a package or a file, and when splitting one, naming a package, choosing where a type lives, deciding dependency direction between packages, or reviewing package boundaries.
 ---
 
 # Go package design
