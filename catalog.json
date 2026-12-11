@@ -89,6 +89,14 @@
       "description": "Remove the marks of AI-generated text from a draft: stock words, em dashes, semicolons, emojis, choppy short sentences, decorative formatting and chatbot phrasing. Load when asked to clean up, humanize or de-AI a text, or before publishing a doc, ticket, commit body or PR description."
     },
     {
+      "name": "save-memory",
+      "group": "general",
+      "path": "skills/general/save-memory",
+      "default": true,
+      "invocation": "user",
+      "description": "Save a fact, decision or finding worth keeping across sessions as a note outside the repository, updating an existing note on the same subject instead of duplicating it. Invoke when you want something remembered, in any harness, with or without built-in memory."
+    },
+    {
       "name": "go-concurrency",
       "group": "go",
       "path": "skills/go/go-concurrency",

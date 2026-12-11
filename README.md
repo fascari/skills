@@ -30,7 +30,7 @@ You invoke the first group. The agent loads the second on its own when the task 
 
 | | You invoke | The agent loads |
 |---|---|---|
-| Task flow | `which-skill`, `clarify-task`, `plan-delivery`, `implement-task`, `setup-tracker`, `committing-changes`, `creating-pull-request` | `verify-change`, `review-change`, `codebase-design`, `remove-ai-tells` |
+| Task flow | `which-skill`, `clarify-task`, `plan-delivery`, `implement-task`, `setup-tracker`, `committing-changes`, `creating-pull-request`, `save-memory` | `verify-change`, `review-change`, `codebase-design`, `remove-ai-tells` |
 | Go | `setup-go-skills` | `go-style`, `go-testing`, `go-errors`, `go-concurrency`, `go-modern`, `go-design`, `go-gates`, `go-review` |
 
 `go-service-architecture` is opt-in. Install it by name with `--skill go-service-architecture`.

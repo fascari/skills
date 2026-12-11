@@ -29,6 +29,7 @@ Shipping:
 
 Writing:
 - A draft that sounds machine-written: `remove-ai-tells`.
+- A fact or decision to keep across sessions: `save-memory`. To recall one, ask, and the agent searches the notes.
 
 Design and Go:
 - Shape of a module or interface: `codebase-design`.
