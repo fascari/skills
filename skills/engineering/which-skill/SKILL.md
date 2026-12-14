@@ -18,7 +18,7 @@ Before saying what a skill does or advising to skip one, read its `SKILL.md`. Th
 
 Working a task:
 - Behavior or scope still open: `clarify-task`. It saves the agreed spec and names the next step.
-- More than one behavior a user could demo on its own: `plan-delivery` writes a spec and its issues, then `implement-task` takes one issue per fresh session. `setup-tracker` records once per repository whether they go to an issue tracker or local Markdown.
+- More than one behavior a user could demo on its own, or a change across repositories: `plan-delivery` writes a spec and its issues, then `implement-task` takes one issue per fresh session, opened in that issue's repository. `setup-tracker` records once per repository whether they go to an issue tracker or local Markdown.
 - Clear ticket or agreed behavior: `implement-task`. It builds test-first at agreed test points, runs the repo's checks and hands the diff to `review-change`.
 - A change whose runtime behavior tests cannot show: `verify-change`. `implement-task` calls it.
 - A diff, branch or pull request to review, yours or a teammate's: `review-change`. It stays read-only on a pull request and drafts comments for you to post.
@@ -37,7 +37,7 @@ Design and Go:
 
 ## Context
 
-Keep `clarify-task` and `plan-delivery` in one context window so the plan builds on the same thinking. For one demoable behavior, run `implement-task` in that same window, or in a fresh one from the saved spec when the window has grown long or drifted. When `plan-delivery` split the work, start each issue in a fresh window, working from the issue and the spec.
+Keep `clarify-task` and `plan-delivery` in one context window so the plan builds on the same thinking. For one demoable behavior in one repository, run `implement-task` in that same window, or in a fresh one from the saved spec when the window has grown long or drifted. When `plan-delivery` split the work, start each issue in a fresh window, working from the issue and the spec.
 
 Done when the user has a skill name or "none fits", the reason in a sentence, and the exact command to type, and nothing was run.
 

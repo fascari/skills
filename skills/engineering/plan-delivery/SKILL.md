@@ -8,15 +8,17 @@ disable-model-invocation: true
 
 1. Start from the agreed requirements or existing ticket, and from the `spec.md` that `clarify-task` saved when there is one. Check the relevant repo instructions, code and tests. If a missing decision changes the outcome, stop and suggest `/clarify-task` before planning.
 2. **Spec.** State the problem, the intended behavior, acceptance criteria, the decisions the implementer needs and what is out of scope. Agree the test points as in `clarify-task` step 3. Extend a saved spec rather than writing a second one.
-3. **Issues.** Split the work by observable behavior, not by layer. Put any preparatory refactor first, so the feature change stays small. Make the first issue a narrow path that works end to end. Give each issue one behavior a user can demo, which also keeps it small enough for one fresh session. For a wide mechanical refactor that touches many call sites, sequence it as expand (add the new form beside the old), migrate in batches, then contract (remove the old form).
+3. **Issues.** Split the work by observable behavior, not by layer. Put any preparatory refactor first, so the feature change stays small. Make the first issue a narrow path that works end to end. Give each issue one behavior a user can demo, which also keeps it small enough for one fresh session. When a behavior touches several repositories, give each repository its own issue, because a session loads the instructions and memory of the repository it was opened in. Put the side that provides a contract first and block the consumer on it. For a wide mechanical refactor that touches many call sites, sequence it as expand (add the new form beside the old), migrate in batches, then contract (remove the old form).
 4. Present the issues as a numbered list with title, blocked by, what it delivers and how to verify it. Ask whether the granularity and the blocking edges are right, and revise until the user approves.
-5. **Publish.** Read the `## Tracker` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`. For a tracker, create the spec where it says and one issue per item, blockers first, with native blocking links where the tracker has them. Otherwise write local Markdown in `<memory>/<repo>/specs/<feature>/`, where `<memory>` is `$AI_MEMORY_HOME` or `~/.ai-memory`, and suggest `/setup-tracker` when the section is missing:
+5. **Publish.** Read the `## Tracker` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`. For a tracker, create the spec where it says and one issue per item, blockers first, with native blocking links where the tracker has them. Issues that only split one behavior by repository stay in the work folder, linked from the single tracker item, because they serve sessions rather than the team. Otherwise write local Markdown in `<memory>/<repo>/specs/<feature>/`, where `<memory>` is `$AI_MEMORY_HOME` or `~/.ai-memory`, and suggest `/setup-tracker` when the section is missing:
    - `spec.md`: the spec from step 2, dated, noting that its state may have moved on, linking the source ticket and decisions instead of copying them.
-   - `issues/NN-<slug>.md`: one file per issue, numbered from `01` in dependency order, never one combined file.
+   - `issues/NN-<slug>.md`: one file per issue, numbered from `01` in dependency order across repositories, never one combined file. An issue for another repository goes in that repository's work folder, `<memory>/<other-repo>/specs/<feature>/issues/`, so a session opened there finds it, and its `Spec:` line gives the spec's path. The spec stays only in this repository's folder and lists where each issue is.
 
 ```markdown
 # NN: <title>
 Status: open
+Repository: <name and path>
+Spec: <path of spec.md>
 Blocked by: <NN, NN, or none>
 
 ## Delivers
@@ -28,7 +30,7 @@ Blocked by: <NN, NN, or none>
 ## Comments
 ```
 
-6. Hand back one command per issue for a fresh session, such as `/implement-task <feature> issue 01`, and say which can run in parallel.
+6. Hand back one command per issue for a fresh session opened in that issue's repository, such as `/implement-task <feature> issue 01`, and say which can run in parallel.
 
 Done when the user approved the issues, the spec and every issue are published, and a fresh session could load one issue and the spec, tell what is in scope and verify it.
 

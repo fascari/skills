@@ -20,7 +20,7 @@ The installer copies skills into each tool's directory, keeps any skill you edit
 
 Invoke `which-skill` in the agent you use and describe what you want to do. It names the skill to run next and stops.
 
-Once you know the flow, start with `implement-task` for a clear ticket, `clarify-task` when the behavior is still open, or `plan-delivery` when the work holds more than one behavior a user can demo on its own. Nothing is committed until you run `committing-changes`. The [task flow](docs/flow.md) shows how the steps connect.
+Once you know the flow, start with `implement-task` for a clear ticket, `clarify-task` when the behavior is still open, or `plan-delivery` when the work holds more than one behavior a user can demo on its own or spans repositories. Nothing is committed until you run `committing-changes`. The [task flow](docs/flow.md) shows how the steps connect.
 
 To keep specs across sessions, invoke `setup-tracker` once per repository to choose whether specs and issues go to an issue tracker or stay as local Markdown outside the repository. In a Go repository, invoke `setup-go-skills` once so the agent loads the right Go skill for each change.
 
