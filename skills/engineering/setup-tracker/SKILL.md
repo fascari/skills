@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Set up the tracker
 
-`plan-delivery` writes a spec and its issues, and `implement-task` reloads one issue in a fresh session. This skill records where they go for one repository. Explore, ask, confirm, then write.
+`clarify-task` saves a spec, `plan-delivery` writes a spec and its issues, and `implement-task` reloads one issue in a fresh session. This skill records where they go for one repository. Explore, ask, confirm, then write.
 
 ## Where things live
 

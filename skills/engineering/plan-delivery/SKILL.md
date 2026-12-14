@@ -1,14 +1,14 @@
 ---
 name: plan-delivery
-description: Turn agreed requirements into a spec and a set of issues for a large feature or multi-session change. Defines acceptance criteria and test points, then splits the work into independently verifiable issues with real blocking edges.
+description: Turn agreed requirements into a spec and a set of issues when the work holds more than one behavior a user can demo on its own. Defines acceptance criteria and test points, then splits the work into independently verifiable issues with real blocking edges.
 disable-model-invocation: true
 ---
 
 # Plan delivery
 
-1. Start from the agreed requirements or existing ticket. Check the relevant repo instructions, code and tests. If a missing decision changes the outcome, stop and suggest `/clarify-task` before planning.
-2. **Spec.** State the problem, the intended behavior, acceptance criteria, the decisions the implementer needs and what is out of scope. Agree the test points as in `clarify-task` step 3.
-3. **Issues.** Split the work by observable behavior, not by layer. Put any preparatory refactor first, so the feature change stays small. Make the first issue a narrow path that works end to end. Size each issue to fit one fresh session. For a wide mechanical refactor that touches many call sites, sequence it as expand (add the new form beside the old), migrate in batches, then contract (remove the old form).
+1. Start from the agreed requirements or existing ticket, and from the `spec.md` that `clarify-task` saved when there is one. Check the relevant repo instructions, code and tests. If a missing decision changes the outcome, stop and suggest `/clarify-task` before planning.
+2. **Spec.** State the problem, the intended behavior, acceptance criteria, the decisions the implementer needs and what is out of scope. Agree the test points as in `clarify-task` step 3. Extend a saved spec rather than writing a second one.
+3. **Issues.** Split the work by observable behavior, not by layer. Put any preparatory refactor first, so the feature change stays small. Make the first issue a narrow path that works end to end. Give each issue one behavior a user can demo, which also keeps it small enough for one fresh session. For a wide mechanical refactor that touches many call sites, sequence it as expand (add the new form beside the old), migrate in batches, then contract (remove the old form).
 4. Present the issues as a numbered list with title, blocked by, what it delivers and how to verify it. Ask whether the granularity and the blocking edges are right, and revise until the user approves.
 5. **Publish.** Read the `## Tracker` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`. For a tracker, create the spec where it says and one issue per item, blockers first, with native blocking links where the tracker has them. Otherwise write local Markdown in `<memory>/<repo>/specs/<feature>/`, where `<memory>` is `$AI_MEMORY_HOME` or `~/.ai-memory`, and suggest `/setup-tracker` when the section is missing:
    - `spec.md`: the spec from step 2, dated, noting that its state may have moved on, linking the source ticket and decisions instead of copying them.

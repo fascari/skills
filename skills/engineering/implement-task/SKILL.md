@@ -1,12 +1,12 @@
 ---
 name: implement-task
-description: Implement a clear ticket, an issue of a saved spec or agreed behavior. Follow the project's rules, build test-first at agreed test points, run the project's checks, audit the diff against the loaded rules, and hand it to a fresh-context review.
+description: Implement a clear ticket, a saved spec or one of its issues, or agreed behavior. Follow the project's rules, build test-first at agreed test points, run the project's checks, audit the diff against the loaded rules, and hand it to a fresh-context review.
 disable-model-invocation: true
 ---
 
 # Implement task
 
-1. **Read.** Read the task, its acceptance criteria and test points, and the repo instructions for the area it touches. For an issue of a saved spec, load the issue and the spec from the place the user names or the `## Tracker` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`, check that the state the spec describes still holds, and set the issue's `Status:` to `in-progress`. Inspect the entry point, nearby code and tests, and the current worktree. Ask before editing only if an unresolved decision changes the outcome or scope.
+1. **Read.** Read the task, its acceptance criteria and test points, and the repo instructions for the area it touches. For a saved spec or one of its issues, load them from the place the user names, the `## Tracker` section of `~/.config/agent-skills/repos/<owner>-<repo>.md` or `<memory>/<repo>/specs/<feature>/` (`<memory>` is `$AI_MEMORY_HOME` or `~/.ai-memory`), check that the state the spec describes still holds, and set an issue's `Status:` to `in-progress`. Inspect the entry point, nearby code and tests, and the current worktree. Ask before editing only if an unresolved decision changes the outcome or scope.
 2. **Design, then agree test points.** Settle the interface and contract at each boundary the change touches, using `codebase-design` when their shape is in question. Agreeing the test points is that design step, so a test written at one tests a decided design. If the task names no test points, propose and confirm them as in `clarify-task` step 3 before writing code.
 3. **Load the language rules.** Load the skills for each language the change touches, as the repository's instruction block lists them (for Go, the `go-skills` block from `setup-go-skills`, or else every `go-*` skill whose description matches the change). Read each reference those skills point to whenever its condition applies. A language with no skill set follows the repo's documented conventions and linters. A project rule overrides a skill rule only where a repository file states it.
 4. **Build one behavior at a time.**

@@ -6,7 +6,7 @@
       "path": "skills/engineering/clarify-task",
       "default": true,
       "invocation": "user",
-      "description": "Clarify an ambiguous ticket, feature or design before implementation. Read the project first, then resolve decisions about behavior, scope, verification and test points with the user."
+      "description": "Clarify an ambiguous ticket, feature or design before implementation. Read the project and earlier notes first, resolve decisions about behavior, scope, verification and test points with the user, then save the agreed spec."
     },
     {
       "name": "codebase-design",
@@ -22,7 +22,7 @@
       "path": "skills/engineering/implement-task",
       "default": true,
       "invocation": "user",
-      "description": "Implement a clear ticket, an issue of a saved spec or agreed behavior. Follow the project's rules, build test-first at agreed test points, run the project's checks, audit the diff against the loaded rules, and hand it to a fresh-context review."
+      "description": "Implement a clear ticket, a saved spec or one of its issues, or agreed behavior. Follow the project's rules, build test-first at agreed test points, run the project's checks, audit the diff against the loaded rules, and hand it to a fresh-context review."
     },
     {
       "name": "plan-delivery",
@@ -30,7 +30,7 @@
       "path": "skills/engineering/plan-delivery",
       "default": true,
       "invocation": "user",
-      "description": "Turn agreed requirements into a spec and a set of issues for a large feature or multi-session change. Defines acceptance criteria and test points, then splits the work into independently verifiable issues with real blocking edges."
+      "description": "Turn agreed requirements into a spec and a set of issues when the work holds more than one behavior a user can demo on its own. Defines acceptance criteria and test points, then splits the work into independently verifiable issues with real blocking edges."
     },
     {
       "name": "review-change",
