@@ -17,7 +17,7 @@ The `go-*` skills fire from their descriptions, but a description is a weak poin
    - Its documented conventions: `AGENTS.md`, `CLAUDE.md`, the contributing guide and the lint config. List each one that contradicts a `go-*` rule or a go-gates check, with the file and line that states it.
    - Whether its instruction files belong to a team (a `CODEOWNERS` entry or a shared review rule), and whether it uses the `go-service-architecture` layout (`internal/app/*/domain`, `usecase`, `handler`, `internal/bootstrap`).
 2. **Propose the repository config.** Show the Go version, the lint and test commands, the mock strategy and the waivers. A waiver names a style code (S7) or a linter (gochecknoglobals) and cites the repository file that documents the convention. A preference with no repository source is not a waiver: the `go-*` rule applies. Let the user edit before writing.
-3. **Ask about the IDE,** only when `~/.config/agent-skills/user.md` has no `## IDE` section: "Do you use a JetBrains IDE with its MCP server enabled?" If yes, suggest `http://127.0.0.1:64342/stream`, JetBrains' default port, and let the user give theirs, shown under Settings, Tools, MCP Server.
+3. **Ask about the IDE,** only when `~/.config/agent-skills/user.md` has no `## IDE` section: "Do you use a JetBrains IDE with its MCP server enabled?" If yes, suggest `http://127.0.0.1:64342/stream`, JetBrains' default port, and let the user give theirs, shown under Settings, Tools, MCP Server. Check that it answers with an `initialize` JSON-RPC call over HTTP (curl). `go-gates` uses the IDE's MCP tools when the session has them, and falls back to JSON-RPC through `scripts/ide-problems.sh` when it doesn't, as happens when managed settings allow only listed MCP URLs and the server never loads. If no, record `JetBrains MCP: none`, so the question is not asked again and `go-gates` skips the IDE step.
 4. **Write.**
    - The `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`, keyed by the `origin` remote. Replace the section, keep the rest of the file.
    - The `## IDE` section of `~/.config/agent-skills/user.md`, when the user answered.
@@ -42,7 +42,8 @@ Updated: <date>
 
 ```markdown
 ## IDE
-JetBrains MCP: http://127.0.0.1:<port>/stream
+JetBrains MCP: <http://127.0.0.1:<port>/stream | none>
+Access: MCP when the session has the tools, else JSON-RPC over HTTP through go-gates' scripts/ide-problems.sh
 Inspections: get_file_problems with errorsOnly false on each changed file
 Updated: <date>
 ```
