@@ -137,7 +137,7 @@ if [ ${#REPO_LINTS[@]} -gt 0 ]; then
     if out="$(bash -c "$cmd" 2>&1)"; then pass "project check: $cmd"; else fail "project check: $cmd" "$out"; fi
   done
 else
-  skip "project checks: none recorded, so what the CI runs is unknown, run /setup-go-skills"
+  skip "project checks: none recorded, so what the CI runs is unknown, run the setup-go-skills skill"
 fi
 for name in ${CI_ONLY[@]+"${CI_ONLY[@]}"}; do
   NOTRUN=$((NOTRUN+1)); printf 'NOT RUN  CI check: %s (runs only in CI)\n' "$name"
@@ -146,7 +146,7 @@ if [ -n "$CONFIG_DATE" ]; then
   for src in ${CI_SOURCES[@]+"${CI_SOURCES[@]}"}; do
     changed="$(git log -1 --format=%cs -- "$src" 2>/dev/null)"
     if [ -n "$changed" ] && [[ "$changed" > "$CONFIG_DATE" ]]; then
-      printf 'WARN     CI file %s changed on %s, after the checks were recorded on %s: rerun /setup-go-skills\n' "$src" "$changed" "$CONFIG_DATE"
+      printf 'WARN     CI file %s changed on %s, after the checks were recorded on %s: rerun the setup-go-skills skill\n' "$src" "$changed" "$CONFIG_DATE"
     fi
   done
 fi

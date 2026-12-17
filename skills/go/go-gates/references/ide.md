@@ -5,7 +5,7 @@ When the `## IDE` section of `~/.config/agent-skills/user.md` names a JetBrains 
 Reach the IDE in this order:
 
 1. **Through MCP,** when the session has the IDE's tools.
-2. **Through JSON-RPC over HTTP,** when it doesn't, if the server answers. Managed Claude Code settings can allow only listed MCP URLs, so the IDE server may be registered yet never load into the session, while its URL still answers plain HTTP. A missing tool is therefore no reason to skip. `scripts/ide-problems.sh` runs the inspection this way:
+2. **Through JSON-RPC over HTTP,** when it doesn't, if the server answers. An agent's managed settings can allow only listed MCP URLs, so the IDE server may be registered yet never load into the session, while its URL still answers plain HTTP. A missing tool is therefore no reason to skip. `scripts/ide-problems.sh` runs the inspection this way:
 
 ```bash
 bash <skill-dir>/scripts/ide-problems.sh --url <url from the config> --project <repo root> <changed files>

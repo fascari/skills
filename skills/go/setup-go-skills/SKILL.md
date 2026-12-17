@@ -12,17 +12,17 @@ The `go-*` skills fire from their descriptions, but a description is a weak poin
 
 1. **Explore.** Read what exists and assume nothing:
    - `go.mod`: the `go` version, so version-gated idioms stay valid (`go-modern`).
-   - Every check the project's CI runs on code, not only lint and tests: read the CI config, whatever runs it (a workflow file, a `cloudbuild*.yml`, a pipeline file), and follow each step into the `Makefile` targets and scripts under `tools/` or `bin/` it calls. A check the project ships itself, such as a repository checker, counts. Record each with the CI file and line. Try each one locally and keep the command that works. One that cannot run here, for example for lack of a private image or credentials, is recorded as CI only, with the reason. Build, push and deploy steps are not checks. Note whether the project has its own golangci config. When a CI check is golangci-lint with that config, leave it out of the list, because `go-gates` already runs it.
+   - Every check the project's CI runs on code, not only lint and tests: read the CI config, whatever runs it (a workflow file, a `cloudbuild*.yml`, a pipeline file), and follow each step into the `Makefile` targets and scripts under `tools/` or `bin/` it calls. A check the project ships itself, such as a repository checker, counts. Record each with the CI file and line. Try each one locally and keep the command that works. One that cannot run here, for example for lack of a private image or credentials, is recorded as CI only, with the reason. Build, push and deploy steps are not checks. Note whether the project has its own golangci config. Leave out a check `go-gates` already runs, because listing it makes it run twice: gofmt, `go vet`, `go test`, golangci-lint with the project's config, and `go-gates` itself.
    - Whether it generates mocks (mockery or mockgen config, `go:generate` lines) or writes them by hand.
    - Its documented conventions: `AGENTS.md`, `CLAUDE.md`, the contributing guide and the lint config. List each one that contradicts a `go-*` rule or a go-gates check, with the file and line that states it.
-   - Whether its instruction files belong to a team (a `CODEOWNERS` entry or a shared review rule), and whether it uses the `go-service-architecture` layout (`internal/app/*/domain`, `usecase`, `handler`, `internal/bootstrap`).
+   - Whether it uses the `go-service-architecture` layout (`internal/app/*/domain`, `usecase`, `handler`, `internal/bootstrap`).
 2. **Propose the repository config.** Show the Go version, the CI checks with their sources, the mock strategy and the waivers. A step you cannot read or classify is listed as unknown and asked about, never guessed. A waiver names a style code (S7) or a linter (gochecknoglobals) and cites the repository file that documents the convention. A preference with no repository source is not a waiver: the `go-*` rule applies. Let the user edit before writing.
 3. **Ask about golangci-lint,** only when the project has no golangci config and `~/.config/agent-skills/golangci.yml` does not exist: "Do you have a golangci-lint config you prefer for repositories without one? Give a path or URL to import, or accept the kit's default as a copy to adjust." Write the copy to that fixed path, never into the repository. Prove it loads by running `golangci-lint run -c <file>` on a small module, since `golangci-lint config verify` accepts an unknown linter name, and refuse a file that fails.
 4. **Ask about the IDE,** only when `~/.config/agent-skills/user.md` has no `## IDE` section: "Do you use a JetBrains IDE with its MCP server enabled?" If yes, suggest `http://127.0.0.1:64342/stream`, JetBrains' default port, and let the user give theirs, shown under Settings, Tools, MCP Server. Check that it answers with an `initialize` JSON-RPC call over HTTP (curl). `go-gates` uses the IDE's MCP tools when the session has them, and falls back to JSON-RPC through `scripts/ide-problems.sh` when it doesn't, as happens when managed settings allow only listed MCP URLs and the server never loads. If no, record `JetBrains MCP: none`, so the question is not asked again and `go-gates` skips the IDE step.
 5. **Write.**
    - The `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`, keyed by the `origin` remote. Replace the section, keep the rest of the file.
    - The `## IDE` section of `~/.config/agent-skills/user.md`, when the user answered.
-   - The pointer block below. In a repository the user owns, put it in `CLAUDE.md` if it exists, else `AGENTS.md`, and ask which to create when neither exists. In a repository whose instruction files belong to a team, put it in the user's global instruction file instead, once for every repository. Replace an existing `go-skills` block in place, never add a second one.
+   - The pointer block below, in the global instruction file your agent loads in every session, once for every repository. Name that file when you propose the write. Replace an existing `go-skills` block in place, never add a second one. Write nothing into the repository: it gets an `AGENTS.md` or `CLAUDE.md` only when the user asks.
 6. **Report** which files changed. Rerun this skill when the toolchain, the commands or the conventions change.
 
 ## Config sections
@@ -35,7 +35,7 @@ Read `references/config-sections.md` for the shape of the `## Go` and `## IDE` s
 <!-- go-skills:start -->
 ## Go skills
 
-Before writing Go, read the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md` (owner and repo from the `origin` remote) for the Go version, the project's CI checks and its waivers. When it is missing, suggest `/setup-go-skills` and continue with the kit defaults.
+Before writing Go, read the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md` (owner and repo from the `origin` remote) for the Go version, the project's CI checks and its waivers. When it is missing, suggest the `setup-go-skills` skill and continue with the kit defaults.
 
 - Writing or editing `.go` files: load `go-style`, `go-errors` when creating or handling errors, and `go-modern` for idioms.
 - Writing or editing `*_test.go`, fixtures or mocks: load `go-testing`.
@@ -52,4 +52,4 @@ Add this line only when the layout was detected or the user asked to adopt it:
 - This project uses the service layout: load `go-service-architecture` for domain, use case, handler, wiring and HTTP error work.
 ```
 
-Done when the `## Go` section exists with the real version, every CI check with its source and cited waivers, the instruction file holds exactly one `go-skills` block, and nothing outside its markers changed.
+Done when the `## Go` section exists with the real version, every CI check with its source and cited waivers, the global instruction file holds exactly one `go-skills` block with nothing outside its markers changed, and the repository has no new or modified file.

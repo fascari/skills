@@ -18,7 +18,7 @@ bash <skill-dir>/scripts/check.sh --root <worktree at the PR head> --base origin
 bash <skill-dir>/scripts/check.sh --all --integration
 ```
 
-Run it from the module root or pass `--root`. Exit 0 means no gate failed, 1 that one did, and 2 a usage error such as an unknown `--base` ref, where no gate ran. Treat 2 as not checked, never as a pass. Without a config, run without those flags and suggest `/setup-go-skills`. A CI check marked NOT RUN, or a WARN that a CI file changed after the config was recorded, goes in the report, and nothing is called done on a check that did not run.
+Run it from the module root or pass `--root`. Exit 0 means no gate failed, 1 that one did, and 2 a usage error such as an unknown `--base` ref, where no gate ran. Treat 2 as not checked, never as a pass. Without a config, run without those flags and suggest the `setup-go-skills` skill. A CI check marked NOT RUN, or a WARN that a CI file changed after the config was recorded, goes in the report, and nothing is called done on a check that did not run.
 
 | Gate | What it runs | Pass when |
 |---|---|---|

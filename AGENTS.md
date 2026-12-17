@@ -29,6 +29,7 @@ evals/                           graders, fixtures and a live runner
 - Delete what a capable model already does by default and what a linter enforces. Put enforceable rules in `go-gates`.
 - Say each thing once and point to other skills by name.
 - Plain prose: no emojis, no em dashes, no filler.
+- Provider-agnostic: no provider name, home directory or invocation syntax (`/name`, `$name`, `@name`). Name a skill in backticks. The installer picks the provider, and `lint-skills` enforces this.
 - A new skill that is not part of the default install goes in `OPT_IN` in `scripts/lib/skills.mjs`.
 
 ## Commands

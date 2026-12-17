@@ -11,7 +11,7 @@ Recommend and stop. Do not run the skill, edit files or start the work.
 Before saying what a skill does or advising to skip one, read its `SKILL.md`. The map below only orients.
 
 1. If the situation is unclear, ask one question about what the user wants to achieve.
-2. Match it to the map. Name the skill or the sequence, say where the user's own decisions sit, and give the next command to type with a slash, such as `/implement-task`. OpenCode takes `@implement-task`.
+2. Match it to the map. Name the skill or the sequence, say where the user's own decisions sit, and give the next skill to invoke by name, such as `implement-task`, in the syntax the user's tool uses to invoke a skill.
 3. If nothing fits, say that no skill covers it. Questions about how code works, research and general conversation need none.
 
 ## Map

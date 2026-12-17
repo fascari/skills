@@ -97,6 +97,22 @@ for (const file of files) {
   });
 }
 
+// Skills stay provider-agnostic: the installer decides the provider. No provider name, no
+// provider home directory, and no invocation syntax such as /name, $name or @name. CLAUDE.md
+// and AGENTS.md are project files a repository may hold, so they stay allowed. A "Source:" line
+// cites where a rule came from.
+const providerRe = /Claude Code|\bCodex\b|\bCopilot\b|\bOpenCode\b|\bGrok\b|~\/\.(?:claude|codex|copilot|grok)\b|\.config\/opencode/i;
+const invokeRe = new RegExp(`(?:^|[\\s\`(])[/$@](${[...names].join('|')})\\b`);
+for (const file of listFiles(join(ROOT, 'skills'))) {
+  if (!TEXT_EXT.has(extname(file)) && extname(file) !== '.sh') continue;
+  readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    const where = `${relative(ROOT, file)}:${i + 1}`;
+    if (line.startsWith('Source:')) return;
+    if (providerRe.test(line)) fail(where, 'names a provider; skills are provider-agnostic, the installer picks the provider');
+    if (invokeRe.test(line)) fail(where, 'provider invocation syntax; name the skill in backticks instead');
+  });
+}
+
 if (errors.length > 0) {
   console.error(errors.join('\n'));
   console.error(`\n${errors.length} problem(s)`);

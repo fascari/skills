@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the JetBrains get_file_problems inspection on files through plain JSON-RPC over HTTP.
-# Use this instead of loading the IDE as an MCP server: managed Claude Code settings may allow
+# Use this instead of loading the IDE as an MCP server: an agent's managed settings may allow
 # only listed MCP URLs, so the IDE server is never loaded into the session even when registered.
 #
 # Usage: ide-problems.sh --url http://127.0.0.1:<port>/stream --project <abs project root> <file>...
