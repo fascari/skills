@@ -9,8 +9,9 @@
 #                  convention. Their findings are reported as WARN, marked waived.
 #   --added REF    report only lines added since the merge base with REF, plus
 #                  every line of untracked files. Use it to review a pull request.
-#   Checks for modern idioms (S14 to S16) run only when go.mod allows the
-#   replacement. S7 is HARD only when the project generates its mocks.
+#   S15 runs only when go.mod allows slices.Concat. S7 is HARD only when the project generates its mocks. S18 is
+#   always a WARN: a goroutine outside package main with no recover() in its body
+#   or in a function of its package that it calls.
 #
 # Output: one line per finding, "HARD|WARN  CODE  file:line  message".
 # Exit:   0 when no HARD finding, 1 when at least one HARD finding.
@@ -161,13 +162,6 @@ scan() {
   done < <(grep -nHE -- "$re" "$@" 2>/dev/null)
 }
 
-# S1 file names carry no underscores except the _test.go suffix
-for f in "${ALL[@]}"; do
-  base="$(basename "$f" .go)"
-  base="${base%_test}"
-  case "$base" in *_*) hard S1 "$f" "file name has an underscore; concatenate words" ;; esac
-done
-
 # S2 forbidden test file names
 for f in "${ALL[@]}"; do
   case "$(basename "$f")" in
@@ -187,28 +181,15 @@ if [ ${#TESTS[@]} -gt 0 ]; then
   else
     scan warn S7 "$S7RE" "hand-written test double; no mock generator configured, follow the project's pattern" "${TESTS[@]}"
   fi
-  # S16 background context in a test
-  since 24 && scan hard S16 'context\.(Background|TODO)\(\)' "background context in a test; use t.Context()" "${TESTS[@]}"
   # S9 ticket ids in test names
   scan warn S9 'func Test[A-Za-z0-9_]*[A-Z]{2,}-?[0-9]{3,}|t\.Run\("[^"]*[A-Z]{2,6}-[0-9]{2,6}' "ticket id in a test name; name the behavior" "${TESTS[@]}"
   # S10 bare integer keys
   scan warn S10 '\b[A-Za-z]*(ID|Id):[[:space:]]*[1-9][0-9]*[[:space:]]*[,}]' "bare integer key; use a named constant or factory output" "${TESTS[@]}"
   # S5 time.Now in tests
   scan warn S5 'time\.Now\(\)' "time.Now in a test; inject the clock" "${TESTS[@]}"
-  # S4 time.Sleep in unit tests (files without the integration tag)
-  for f in "${TESTS[@]}"; do
-    head -5 "$f" | grep -q 'go:build integration' && continue
-    scan warn S4 'time\.Sleep\(' "time.Sleep in a unit test; use a signal or injected clock" "$f"
-  done
 fi
 
 if [ ${#PROD[@]} -gt 0 ]; then
-  # S8 os.Exit and log.Fatal outside package main
-  for f in "${PROD[@]}"; do
-    pkg="$(grep -m1 -E '^package ' "$f" | awk '{print $2}')"
-    [ "$pkg" = "main" ] && continue
-    scan hard S8 '\bos\.Exit\(|\blog\.Fatal(f|ln)?\(' "exit outside package main skips deferred cleanup; return an error" "$f"
-  done
   # S11 package doc comments
   scan warn S11 '^// Package [a-z]' "package doc comment; the package name is the documentation" "${PROD[@]}"
 fi
@@ -217,12 +198,50 @@ fi
 scan warn S12 'wg\.Add\(1\)|interface\{\}|errors\.As\(|sort\.Slice\(|time\.Now\(\)\.Sub\(|for [a-z]+ := 0; [a-z]+ < ' "legacy idiom; see go-modern and check go.mod version" "${ALL[@]}"
 # S13 function or closure body collapsed onto its signature line
 scan hard S13 '^[^/]*func[^{]*\{[^}]*[^[:space:]}][^}]*\}\)?[,)]*[[:space:]]*$' "body collapsed onto the signature line; one statement per line" "${ALL[@]}"
-# S14 pointer helper instead of new(v)
-since 26 && scan hard S14 '^[^/]*\b(ptr|Ptr|toPtr|ToPtr|pointerTo|PointerTo)(\[[^]]*\])?\(' "pointer helper; use new(v) and delete the helper" "${ALL[@]}"
 # S15 nested append instead of slices.Concat
 since 22 && scan hard S15 'append\(append\(' "nested append; use slices.Concat" "${ALL[@]}"
 # S17 literal with several fields on one line
 scan hard S17 '^[^/]*[A-Za-z_][A-Za-z0-9_.]*\{[[:space:]]*[A-Za-z_][A-Za-z0-9_]*:[^,{}]*,[[:space:]]*[A-Za-z_][A-Za-z0-9_]*:' "literal with several fields on one line; put each field on its own line" "${ALL[@]}"
+
+# S18 goroutine whose body has no recover() and calls no function of its package that
+# does, outside package main. A panic in a goroutine ends the process, and no recover
+# in the caller can catch it.
+for f in ${PROD[@]+"${PROD[@]}"}; do
+  pkg="$(grep -m1 -E '^package ' "$f" | awk '{print $2}')"
+  [ "$pkg" = "main" ] && continue
+  # Functions of this package whose body calls recover(), accepted as a guard.
+  guards="$(for g in "$(dirname "$f")"/*.go; do
+      case "$g" in *_test.go) continue ;; esac
+      awk '
+        /^func / { if (rec && name != "") print name; name = $0; sub(/^func (\([^)]*\) )?/, "", name); sub(/[(\[].*/, "", name); rec = 0 }
+        /recover\(\)/ { rec = 1 }
+        END { if (rec && name != "") print name }' "$g"
+    done | sort -u | paste -sd'|' -)"
+  while IFS= read -r num; do
+    [ -n "$num" ] || continue
+    is_added "$f:$num" || continue
+    warn S18 "$f:$num" "goroutine without recover() in its body; a panic here ends the process, contain it and return an error"
+  done < <(awk -v guards="$guards" '
+    function opens(s,  t) { t = s; return gsub(/\{/, "", t) }
+    function closes(s,  t) { t = s; return gsub(/\}/, "", t) }
+    { line[NR] = $0 }
+    END {
+      for (i = 1; i <= NR; i++) {
+        if (line[i] ~ /^[[:space:]]*\/\// || line[i] !~ /(^|[^A-Za-z0-9_])go func[[:space:]]*\(|\.Go\(/) continue
+        depth = 0; seen = 0; ok = 0
+        for (j = i; j <= NR; j++) {
+          if (line[j] ~ /recover\(\)/) ok = 1
+          if (guards != "" && line[j] ~ ("(^|[^A-Za-z0-9_])(" guards ")[[:space:]]*\\(")) ok = 1
+          d = opens(line[j]); c = closes(line[j])
+          if (d > 0) seen = 1
+          depth += d - c
+          if (seen && depth <= 0) break
+          if (!seen && j > i) break
+        }
+        if (!ok) print i
+      }
+    }' "$f")
+done
 
 echo "style-greps: ${HARD} hard, ${WARN} warn, ${#ALL[@]} file(s) checked"
 [ "$HARD" -eq 0 ]

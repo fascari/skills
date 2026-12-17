@@ -9,23 +9,23 @@ Commands decide pass or fail. A model verdict never replaces a build, a vet run,
 
 ## Run
 
-Read the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md` first (written by `setup-go-skills`). Pass its lint command and its waivers, so both the project's rules and these rules apply and the project wins only where it recorded a convention.
+Read the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md` first (written by `setup-go-skills`). Pass each CI check it lists that runs locally as `--repo-lint`, each one that only runs in CI as `--ci-only`, its CI files as `--ci-source` with `--config-date`, and its waivers as `--waive`. What the project's CI catches, these gates catch too, and the rules here come on top. The project wins only where it recorded a convention.
 
 ```bash
-bash <skill-dir>/scripts/check.sh --repo-lint "<lint command>" --waive "<codes and linters>"
+bash <skill-dir>/scripts/check.sh --repo-lint "<ci check>" --repo-lint "<ci check>" --ci-only "<name>" --ci-source <ci file> --config-date <Updated> --waive "<codes and linters>"
 bash <skill-dir>/scripts/check.sh --base main --race
-bash <skill-dir>/scripts/check.sh --base origin/main --added-only   # a pull request: findings on added lines only
+bash <skill-dir>/scripts/check.sh --root <worktree at the PR head> --base origin/main --added-only   # a pull request
 bash <skill-dir>/scripts/check.sh --all --integration
 ```
 
-Run it from the module root or pass `--root`. Exit 0 means no gate failed, 1 that one did, and 2 a usage error such as an unknown `--base` ref, where no gate ran. Treat 2 as not checked, never as a pass. Without a config, run without the two flags and suggest `/setup-go-skills`.
+Run it from the module root or pass `--root`. Exit 0 means no gate failed, 1 that one did, and 2 a usage error such as an unknown `--base` ref, where no gate ran. Treat 2 as not checked, never as a pass. Without a config, run without those flags and suggest `/setup-go-skills`. A CI check marked NOT RUN, or a WARN that a CI file changed after the config was recorded, goes in the report, and nothing is called done on a check that did not run.
 
 | Gate | What it runs | Pass when |
 |---|---|---|
 | format | `gofmt -l` on changed files | no file listed |
 | vet | `go vet` on changed packages | exit 0 |
-| project lint | the command from `--repo-lint`, the one the project's CI runs | exit 0 |
-| golangci-lint | the project's golangci config, or `golangci.example.yml` when it has none, never golangci's bare defaults | exit 0 |
+| project checks | each `--repo-lint` command, the ones the project's CI runs. `--ci-only` ones print NOT RUN | exit 0 for each |
+| golangci-lint | the project's golangci config, else the user's `~/.config/agent-skills/golangci.yml`, else the kit's `golangci.example.yml`, never golangci's bare defaults. The output names which. Only findings on added or edited lines unless `--all` | exit 0 |
 | style greps | `scripts/style-greps.sh` | no HARD finding |
 | tests | `go test -count=1` on changed packages, `-race` and `-tags integration` on request | exit 0 |
 
@@ -33,18 +33,7 @@ A waiver turns only the listed style code or linter, or `golangci-lint` for the 
 
 ## IDE inspections
 
-When the `## IDE` section of `~/.config/agent-skills/user.md` names a JetBrains MCP server and the IDE has the changed code open (never in a pull request review of another branch), run `get_file_problems` with `errorsOnly: false` on every changed file and treat each warning as a finding. `lint_files` drops findings below warning level, so it does not replace this.
-
-Reach the IDE in this order:
-
-1. **Through MCP,** when the session has the IDE's tools.
-2. **Through JSON-RPC over HTTP,** when it doesn't, if the server answers. Managed Claude Code settings can allow only listed MCP URLs, so the IDE server may be registered yet never load into the session, while its URL still answers plain HTTP. A missing tool is therefore no reason to skip. `scripts/ide-problems.sh` runs the inspection this way:
-
-```bash
-bash <skill-dir>/scripts/ide-problems.sh --url <url from the config> --project <repo root> <changed files>
-```
-
-Its exit 0 means every file is clean, 1 that a file has a problem, and 2 that the IDE could not be reached, which is a skip, never a pass. Report the step as skipped only without the config, when it says `JetBrains MCP: none`, or when neither MCP nor JSON-RPC reaches the IDE.
+When the `## IDE` section of `~/.config/agent-skills/user.md` names a JetBrains MCP server and the IDE has the changed code open (never in a pull request review of another branch), read `references/ide.md` and run the inspection on every changed file. Report the step as skipped only as that reference says.
 
 ## Style greps
 
@@ -52,25 +41,22 @@ Its exit 0 means every file is clean, 1 that a file has a problem, and 2 that th
 
 | Code | Level | Finds |
 |---|---|---|
-| S1 | HARD | underscore in a file name other than `_test.go` |
 | S2 | HARD | `export_test.go` or `_internal_test.go` |
 | S3 | HARD | testify `assert.` calls in tests |
 | S6 | HARD | single-line table rows |
 | S7 | HARD, WARN | hand-written fake, stub or mock structs. HARD when the project configures mockery or mockgen |
-| S8 | HARD | `os.Exit` or `log.Fatal` outside package main |
 | S13 | HARD | a function or closure body on its signature line |
-| S14 | HARD | a pointer helper such as `ptr(v)` on Go 1.26 or later |
 | S15 | HARD | `append(append(...))` on Go 1.22 or later |
-| S16 | HARD | `context.Background()` or `context.TODO()` in a test on Go 1.24 or later |
 | S17 | HARD | a literal with several fields on one line |
-| S4, S5 | WARN | `time.Sleep` in a unit test, `time.Now` in a test |
+| S5 | WARN | `time.Now` in a test |
 | S9, S10 | WARN | ticket ids in test names, bare integer keys |
 | S11 | WARN | package doc comments |
 | S12 | WARN | other legacy idioms, confirm `go.mod` allows the replacement |
+| S18 | WARN | a goroutine (`go func`, `wg.Go`, `g.Go`) outside package main with no `recover()` in its body or in a same-package function it calls |
 
 ## Lint configuration
 
-`golangci.example.yml` encodes the rules a linter can enforce: `errorlint`, `forcetypeassert`, `gochecknoinits`, `gochecknoglobals`, `gosec` G115, `predeclared`, `revive` with its defaults plus `use-any`, `testifylint`, `thelper`, `gofumpt` and `gci` import groups. Copy it to the project when none exists. Prefer enforcing a rule here to repeating it in a prompt.
+Read `references/golangci-config.md` for which golangci config applies and what the kit default encodes. File names, exits outside `main`, pointer helpers, background contexts and `time.Sleep` in tests are checked there, not by style greps.
 
 ## Reporting
 
@@ -78,10 +64,10 @@ State the result of each gate, quote the first failing lines, and say which gate
 
 ## Repair loop
 
-Fix the failure, rerun the same gate, then the rest. A gate that still fails after two repairs goes to the user with its output, not into a third attempt.
+Repair only on a branch that is not the default branch (see `implement-task` step 1), and on the default branch stop and say so. Fix the failure, rerun the same gate, then the rest. The exception is a golangci finding under a user or kit config, which the project's CI does not enforce: keep working, then list each such finding at the end and let the user decide whether to apply it. Never fix or waive one on your own. A gate that still fails after two repairs goes to the user with its output, not into a third attempt.
 
 A check that matched no files proves nothing. If a script targets paths the project does not have, report that instead of PASS.
 
-Done when every gate reports PASS or an explained SKIPPED, the IDE inspections ran or were reported as skipped, and no failure was set aside without a recorded waiver.
+Done when every gate reports PASS or an explained SKIPPED, no CI check is left unreported as not run, the IDE inspections ran or were reported as skipped, and no failure was set aside without a recorded waiver or the user's decision on a listed golangci finding.
 
 For a service in the layered layout, also run the conformance gate of `go-service-architecture`.

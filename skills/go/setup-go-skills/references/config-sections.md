@@ -1,0 +1,30 @@
+# Config sections
+
+The two sections `setup-go-skills` writes, in the shape to use.
+
+## Repository config section
+
+```markdown
+## Go
+Go version: <from go.mod>
+CI checks:
+- <command that runs locally, from the module root> (CI: <file:line>)
+- CI only: <name> (CI: <file:line>), <why it cannot run here>
+CI sources: <the CI files the checks were read from, space separated>
+Test: <the project's test command>
+golangci config: <project | user | none, so go-gates uses the kit default>
+Mocks: <generated with mockery or mockgen | written by hand>
+Waivers:
+- <S7 or a linter name>: <the convention>, per <file:line>
+Updated: <date>
+```
+
+## IDE section
+
+```markdown
+## IDE
+JetBrains MCP: <http://127.0.0.1:<port>/stream | none>
+Access: MCP when the session has the tools, else JSON-RPC over HTTP through go-gates' scripts/ide-problems.sh
+Inspections: get_file_problems with errorsOnly false on each changed file
+Updated: <date>
+```

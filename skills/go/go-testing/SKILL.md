@@ -86,6 +86,6 @@ Done when every kept test fails against a plausible wrong implementation and non
 - Read `references/e2e-http.md` when testing an assembled HTTP service from its public edge.
 - Use `go-modern` for idioms in test files.
 
-Enforced by go-gates as failures: `assert` calls, single-line table rows, `export_test.go` and `_internal_test.go` files, and hand-written doubles when the project generates mocks. Reported as warnings: `time.Sleep` and `time.Now` in unit tests, bare integer keys, ticket ids in names.
+Enforced by go-gates as failures: `assert` calls, single-line table rows, `export_test.go` and `_internal_test.go` files, and hand-written doubles when the project generates mocks. `time.Sleep` in a test file fails through golangci `forbidigo`. Reported as warnings: `time.Now` in tests, bare integer keys, ticket ids in names.
 
 Sources: [Google Go Style Guide](https://google.github.io/styleguide/go/).

@@ -5,17 +5,17 @@
 Group declarations that belong to one semantic family. The unit of grouping is the domain family, not `type`, `const` or `var`. A file with two unrelated types gets two blocks or two plain declarations, never one block merged because both are types.
 
 ```go
-type (
-    Status string
-    Loan   struct { ... }
-)
-
 const (
     StatusActive   Status = "ACTIVE"
     StatusReturned Status = "RETURNED"
 )
 
 var ErrNotFound = errors.New("not found")
+
+type (
+    Status string
+    Loan   struct { ... }
+)
 ```
 
 The Uber guide states the boundary: group related declarations only. The standard library follows it, and the compiler's syntax package declares several separate `type (` blocks in one file, one per AST family.
