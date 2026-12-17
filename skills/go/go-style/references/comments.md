@@ -44,4 +44,6 @@ type Params struct {
 func (u UseCase) Execute(ctx context.Context, in Input) (Output, error)
 ```
 
+Done when each comment the change adds sits in one of the three categories and each doc comment says what its name does not. Delete every other one before reporting done.
+
 Source: *Clean Code* by Robert C. Martin, chapter 4.
