@@ -1,6 +1,6 @@
 {
   "name": "@fascari/skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Agent skills for software engineering, with a Go set, and an installer for Claude Code, Codex, GitHub Copilot, OpenCode and Grok.",
   "type": "module",
   "license": "MIT",
