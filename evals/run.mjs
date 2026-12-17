@@ -8,7 +8,7 @@
 //
 // Usage:
 //   node evals/run.mjs --agent-cmd '<your agent command with {prompt}>' \
-//     [--provider claude|codex|copilot|opencode] [--scenario id[,id]] \
+//     [--provider claude|codex|copilot|opencode|grok] [--scenario id[,id]] \
 //     [--condition with|with-setup|without|both] [--usage-regex '<regex with one number group>'] \
 //     [--runs 1] [--dry-run]
 //

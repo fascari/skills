@@ -36,6 +36,13 @@ export const PROVIDERS = {
     project: (cwd) => join(cwd, '.agents', 'skills'),
     alsoReads: ['claude', 'codex'],
   },
+  grok: {
+    label: 'Grok',
+    detect: (home) => join(home, '.grok'),
+    user: (home) => join(home, '.grok', 'skills'),
+    project: (cwd) => join(cwd, '.agents', 'skills'),
+    alsoReads: ['claude', 'codex'],
+  },
 };
 
 export const PROVIDER_NAMES = Object.keys(PROVIDERS);

@@ -93,7 +93,7 @@ function indexPage(catalog) {
     depth: 0,
     body: `<section class="hero">
 <h1>Agent skills for software engineering</h1>
-<p>A language-agnostic task flow, from an unclear ticket to a reviewed commit, plus Go rules and an installer for Claude Code, Codex CLI, GitHub Copilot and OpenCode.</p>
+<p>A language-agnostic task flow, from an unclear ticket to a reviewed commit, plus Go rules and an installer for Claude Code, Codex CLI, GitHub Copilot, OpenCode and Grok.</p>
 <p class="byline">By <a href="/">Felipe Ascari</a></p>
 </section>
 <section>

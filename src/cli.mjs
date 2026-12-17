@@ -12,7 +12,7 @@ import {
   statusReport,
 } from './install.mjs';
 
-const HELP = `fascari-skills: install agent skills into Claude Code, Codex, GitHub Copilot and OpenCode
+const HELP = `fascari-skills: install agent skills into Claude Code, Codex, GitHub Copilot, OpenCode and Grok
 
 Usage
   fascari-skills add     [options]   install skills
@@ -22,7 +22,7 @@ Usage
   fascari-skills doctor  [options]   find missing, edited or duplicated installs
 
 Options
-  --provider <list>     claude, codex, copilot, opencode (comma separated).
+  --provider <list>     claude, codex, copilot, opencode, grok (comma separated).
                         There is no default: you choose which tools to touch.
   --all-providers       every provider, as an explicit opt-in
   --scope <scope>       user (default) or project

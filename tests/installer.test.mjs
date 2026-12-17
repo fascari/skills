@@ -157,11 +157,28 @@ describe('providers', () => {
     assert.doesNotMatch((await cli('list', '--provider', 'codex')).out, /modified/);
   });
 
+  it('installs Grok in its own directory and skips it when Claude Code is selected too', async () => {
+    await cli('add', '--provider', 'grok', '--skill', 'go-style');
+    assert.ok(existsSync(join(home, '.grok', 'skills', 'go-style', 'SKILL.md')));
+    assert.equal(existsSync(join(home, '.grok', 'skills', 'go-style', 'agents')), false);
+
+    const both = await cli('add', '--provider', 'claude,grok', '--skill', 'go-design');
+    assert.match(both.out, /skipped grok/);
+    assert.equal(existsSync(join(home, '.grok', 'skills', 'go-design')), false);
+  });
+
+  it('installs Grok once into the shared project directory', async () => {
+    const r = await cli('add', '--provider', 'codex,grok', '--scope', 'project', '--skill', 'go-style');
+    assert.match(r.out, /skipped grok/);
+    assert.ok(existsSync(join(cwd, '.agents', 'skills', 'go-style', 'SKILL.md')));
+  });
+
   it('requires an explicit provider choice for every tool', async () => {
     const r = await cli('add', '--all-providers', '--skill', 'go-style', '--dry-run');
     assert.equal(r.code, 0);
     assert.match(r.out, /\.claude\/skills/);
     assert.match(r.out, /\.copilot\/skills/);
+    assert.match(r.out, /skipped grok/);
   });
 });
 

@@ -67,12 +67,23 @@ Observed on 2026-12-07 with OpenCode 2.4.5, one run per prompt, so treat the num
 - OpenCode reads `~/.claude/CLAUDE.md` as global instructions when there is no `~/.config/opencode/AGENTS.md`. In the one run observed, a global instruction pointing at a different rule set made the agent read that set first and skip the matching skill. `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` turns this off. The background service reads it at start, so use `opencode run --standalone` to keep the change to one private server.
 - Ten advertised skills added about 775 input tokens to a trivial prompt.
 
+## Grok
+
+From the Grok skills guide shipped with the CLI (`~/.grok/docs/user-guide/08-skills.md`), version 1.0.112.
+
+- **Discovery:** at each level Grok reads `.grok/`, `.agents/`, `.claude/` and `.cursor/`, each with a `skills/` and a `commands/` directory. Levels, highest priority first: the working directory, every parent up to the repo root, then the home directory (`~/.grok/`, `~/.agents/`, `~/.claude/`, `~/.cursor/`). Discovery ignores `.gitignore`.
+- **One definition per name.** A higher-priority location overrides a lower one, and within one directory a `skills/` entry beats a `commands/` file of the same name.
+- **Invocation:** `disable-model-invocation: true` is read from the frontmatter, so no sidecar file is needed. A skill is run by its slash command, and `/skills` lists them.
+- **Installer:** user scope writes `~/.grok/skills`. Project scope writes `.agents/skills`, the directory shared with Codex, Copilot and OpenCode. Because Grok also reads `~/.claude/skills` and `~/.agents/skills`, the installer skips it when Claude Code or Codex is selected too.
+- **Not live-tested.** Checked against the documentation only.
+
 ## Where skills are found
 
 | | User | Project |
 |---|---|---|
 | Claude Code | `~/.claude/skills/<name>/SKILL.md` | `.claude/skills/<name>/SKILL.md`, also nested directories |
 | Codex | `~/.agents/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` from the working directory up to the repository root |
+| Grok | `~/.grok/skills/<name>/SKILL.md`, also `~/.agents/skills` and `~/.claude/skills` | `.grok/skills`, `.agents/skills`, `.claude/skills` from the working directory up to the repository root |
 
 - Claude Code and Codex follow symlinked skill folders. OpenCode: not documented. The installer always copies, so it does not rely on this.
 - Claude Code applies precedence when names collide (enterprise over personal over project) and loads a skill reached through several paths once. Codex does not merge skills with the same name: both appear.

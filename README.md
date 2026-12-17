@@ -1,6 +1,6 @@
 # skills
 
-Agent skills for software engineering: a task flow from an unclear ticket to a reviewed commit, Go rules, and an installer for Claude Code, Codex CLI, GitHub Copilot and OpenCode.
+Agent skills for software engineering: a task flow from an unclear ticket to a reviewed commit, Go rules, and an installer for Claude Code, Codex CLI, GitHub Copilot, OpenCode and Grok.
 
 Documentation: [felipeascari.dev/skills](https://felipeascari.dev/skills/)
 
