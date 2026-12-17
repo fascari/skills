@@ -2,6 +2,8 @@
 
 ## Group by family, not by keyword
 
+A repo whose lint config enforces its own grouping, such as `grouper` or `decorder` with its counts on, follows that config. The rules below apply where nothing does.
+
 Group declarations that belong to one semantic family. The unit of grouping is the domain family, not `type`, `const` or `var`. A file with two unrelated types gets two blocks or two plain declarations, never one block merged because both are types.
 
 ```go
