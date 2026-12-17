@@ -17,7 +17,7 @@ Assign a call or iterator result to a named variable before ranging over it (see
 | `&T{field: val}` for a pointer value | `new(T{field: val})` | 1.26 |
 | a pointer helper such as `func ptr[T any](v T) *T { return &v }`, and its calls | `new(v)`, and delete the helper | 1.26 |
 | `errors.As(err, &target)` | `errors.AsType[T](err)` | 1.26 |
-| `wg.Add(1); go func(){ defer wg.Done(); f() }()` | `wg.Go(f)` | 1.25 |
+| `wg.Add(1); go func(){ defer wg.Done(); f() }()` | `wg.Go(f)`, where f must not panic (see `go-concurrency`) | 1.25 |
 | `context.Background()`, `context.TODO()` or `context.WithCancel(context.Background())` in a test | `t.Context()` | 1.24 |
 | `for i := 0; i < b.N; i++` in a benchmark | `for b.Loop()` | 1.24 |
 | `json:",omitempty"` on time, structs, slices, maps | `json:",omitzero"` | 1.24 |
@@ -56,7 +56,7 @@ if pathErr, ok := errors.AsType[*os.PathError](err); ok {
     handle(pathErr)
 }
 
-// 1.25: goroutine tied to a WaitGroup
+// 1.25: goroutine tied to a WaitGroup, f must not panic
 var wg sync.WaitGroup
 for _, item := range items {
     wg.Go(func() {
@@ -83,4 +83,4 @@ Never write a redundant cast like `new(int(0))`. When fixing a test file, update
 
 Done when no changed line uses a legacy pattern that the project's Go version has a replacement for.
 
-Enforced by go-gates as failures when `go.mod` allows the replacement: pointer helpers, nested `append`, background contexts in tests, and `interface{}` through lint. Reported as warnings: `wg.Add(1)`, `errors.As(`, `sort.Slice(`, `time.Now().Sub(`, three-clause integer loops.
+Enforced by go-gates as failures when `go.mod` allows the replacement: nested `append`, and through golangci `modernize` and `usetesting` pointer helpers, `interface{}` and background contexts in tests. Reported as warnings: `wg.Add(1)`, `errors.As(`, `sort.Slice(`, `time.Now().Sub(`, three-clause integer loops.

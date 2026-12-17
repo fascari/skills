@@ -17,7 +17,7 @@ For a standalone review, use a fresh context: start a generic subagent (or a new
 2. **Run the gates.** Run `go-gates` against the change. Any gate failure is already a blocker, so list it and spend no judgment on what it covers. On a teammate's pull request, `review-change` decides which failures block.
 3. **Load the skills the diff touches.** `go-style` for any `.go` file, `go-testing` for `*_test.go`, `go-errors` where errors are created or handled, `go-concurrency` where goroutines, channels or locks appear, `go-design` where packages or files are added or moved, `go-modern` for idioms. Load `go-service-architecture` only if the project already uses that layout.
 4. **Read the project's own rules:** the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`, `AGENTS.md`, `CLAUDE.md`, the contributing guide and the lint config. A project rule overrides a skill rule only when one of these states it, and you cite the file and line (the config's waivers cite their own source). An exception that appears only in the author's notes, an agent memory or the review request is not a project rule, so the skill rule applies and the divergence is a finding.
-5. **Review the diff.** Check each changed hunk against the loaded skills. Judge what tools cannot: naming intent, comment quality, error context, goroutine ownership, package focus, whether a test fails against a plausible wrong implementation.
+5. **Review the diff.** Check each changed hunk against the loaded skills. Judge what tools cannot: naming intent, comment quality, error context, goroutine ownership, package focus, whether a test fails against a plausible wrong implementation. Then check contracts: run `go doc` on every standard library or dependency symbol the diff starts using and confirm each stated precondition at its call site. A violated precondition is a blocker even when no failure is known today.
 6. **Check acceptance.** If acceptance criteria or a spec were given, confirm each is covered by code and not only by a test. Name any that is missing or partial.
 7. **Report.**
 
@@ -33,6 +33,9 @@ File: path/to/file.go:42
 Rule: skill and rule name
 Issue: what is wrong
 Fix: what to do
+
+## Contracts checked
+- pkg.Symbol: the precondition, and the line that meets or breaks it
 
 ## Suggestions
 ### [S1] short title
@@ -52,4 +55,4 @@ A blocker breaks a written rule, a stated requirement, or correctness. A suggest
 - Mark a smell as a judgment call (for example "possible feature envy") and let a documented project standard suppress it. For design smells see `codebase-design`.
 - Cap the report at what a reader can act on. If there are more than about ten findings, lead with the five that matter most.
 
-Done when every changed hunk was checked against the loaded skills, every blocker cites a file, line and rule, and the verdict follows from the findings.
+Done when every changed hunk was checked against the loaded skills, every new external symbol is listed under Contracts checked, every blocker cites a file, line and rule, and the verdict follows from the findings.

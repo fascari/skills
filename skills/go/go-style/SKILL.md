@@ -5,7 +5,7 @@ description: Go style and idioms for writing or editing Go code. Load for naming
 
 # Go style
 
-Baseline: the [Google](https://google.github.io/styleguide/go/) and [Uber](https://github.com/uber-go/guide/blob/master/style.md) Go style guides, Google first when they conflict. This skill holds the project emphasis points and the judgment calls a linter cannot make.
+Baseline: the Google and Uber Go style guides (see Sources), Google first on conflict. This skill holds the project emphasis points and the judgment calls a linter cannot make.
 
 ## Naming
 
@@ -13,7 +13,7 @@ Baseline: the [Google](https://google.github.io/styleguide/go/) and [Uber](https
 - Package names are one lowercase word that says what the package provides. Name the capability (`clock`, `money`), not a bucket (`utils`, `helpers`, `common`, `model`).
 - Do not repeat the package in a symbol: `widget.New()`, not `widget.NewWidget()`.
 - Receivers are 1 to 2 letters, an abbreviation of the type, identical across all methods.
-- Name length scales with the distance between declaration and use. Unexported helpers read as one word or a short phrase. Do not chain qualifiers onto a predicate to describe each branch (`isLoanEligibleForExtension` becomes `isExtendable`), because scope and the signature carry the precision. Exported symbols far from their callers may be longer.
+- Name length scales with the distance between declaration and use. Unexported helpers read as one word or a short phrase, so `isLoanEligibleForExtension` becomes `isExtendable`, because scope and the signature carry the precision. Exported symbols far from their callers may be longer.
 - No `Get` or `Set` prefix: `Name()`, not `GetName()`. Use `Compute` or `Fetch` when the call is expensive or remote.
 - Variables carry no type or role qualifier: `users`, not `userSlice`, and `err`, not `fetchErr`, unless two errors share a scope. Constants carry no `k` prefix.
 - Imports form three groups, standard library, third-party, then this module. Alias an import only when its package name differs from its path.
@@ -35,12 +35,12 @@ if loan.IsRenewable(now) {
 }
 ```
 
-Make the general path cover edge cases. If you write `if len(x) == 0` or `if isFirst` only to skip the algorithm, first check whether the algorithm already handles that input.
+Make the general path cover edge cases. If you write `if len(x) == 0` or `if isFirst` only to skip the algorithm, first check whether the algorithm already handles it.
 
 ## Interfaces
 
 - Define an interface where it is used, small and focused, one method when the consumer needs one. Accept interfaces, return structs.
-- Pass an interface by value, never a pointer to one.
+- Pass an interface by value, not a pointer.
 - Add `var _ Interface = (*Impl)(nil)` when nothing else forces the compiler to check the implementation.
 - Keep embedded types out of public structs. Embedding leaks the embedded type's methods into your API. Wrap it in an unexported field and expose the surface on purpose.
 - Call only methods of your receiver, its fields, your arguments and objects you created. A chain `a.B().C()` couples the caller to distant structure, so ask the direct dependency instead.
@@ -68,17 +68,21 @@ Make the general path cover edge cases. If you write `if len(x) == 0` or `if isF
 - Never collapse a function or closure body onto its signature line, even for one return or one `t.Cleanup`.
 - Range over a named variable, never a call or iterator chain such as `slices.Sorted(maps.Keys(m))`. Assign the result first so the loop header only names what it walks.
 
+## APIs you call
+
+Run `go doc` on each standard library or dependency symbol before its first use in the package and meet every precondition it states at the call site. The doc outranks a skill idiom.
+
 ## Comments
 
 Default to none. Read `references/comments.md` before writing or keeping any comment, doc comment or package comment.
 
 ## References
 
+- Read `references/api-contracts.md` before using a new external symbol.
 - Read `references/declarations.md` when grouping `type`, `const` and `var` declarations or defining enums.
-- Read `references/comments.md` before adding any comment.
-- Concurrency lives in `go-concurrency`, errors in `go-errors`, package boundaries in `go-design`, modern idioms in `go-modern`.
+- Other topics live in `go-concurrency`, `go-errors`, `go-design` and `go-modern`.
 
-Done when every rule above that applies to the change is satisfied and the project's lint run is clean.
+Done when every rule above that applies to the change is satisfied, each new external API meets its preconditions and the project's lint is clean.
 
 Enforced by go-gates: predeclared identifiers, receiver and initialism naming, sentinel prefixes, `errors.Is` over `==`, comma-ok assertions, import groups, `init()`, mutable globals, `any`, one-line bodies and literals.
 

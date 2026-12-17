@@ -54,6 +54,32 @@ A `Run` function starts the producer as the only `errgroup` worker and consumes 
 
 A buffered completion signal does not protect memory. Data written by one goroutine and read by another still needs a mutex or a channel handoff, and `go test -race` is how you check it.
 
+## A panic in a goroutine ends the process
+
+`recover` works only in the goroutine that panicked. A server's recover middleware covers the request goroutine and nothing that goroutine starts, so a panic in work started inside a request ends every session. `sync.WaitGroup.Go` documents it as "The function f must not panic", and `errgroup` neither recovers nor forwards a panic.
+
+Contain it where the goroutine starts and turn it into the error of that unit of work. Capture the stack inside the goroutine, since it is gone after the recover.
+
+```go
+func safely(f func() error) (err error) {
+    defer func() {
+        if r := recover(); r != nil {
+            err = fmt.Errorf("panic: %v\n%s", r, debug.Stack())
+        }
+    }()
+    return f()
+}
+
+for i, u := range urls {
+    wg.Go(func() {
+        errs[i] = safely(func() error { return fetch(ctx, u) })
+    })
+}
+wg.Wait()
+```
+
+Test it: one unit of work panics, its error comes back, the other units finish and the process survives.
+
 ## Testing
 
 - Run concurrent code under `go test -race`.
@@ -65,8 +91,8 @@ A buffered completion signal does not protect memory. Data written by one gorout
 - Read `references/race-fixtures.md` when adding an anti-example that must fail the race detector or vet.
 - Read `references/sequential-feed-progress.md` when consuming an ordered, cursor-based feed (poll since a cursor, apply in order, advance).
 
-Done when each goroutine has an owner that can stop and wait for it, each channel has exactly one closer, and the package passes `go test -race`.
+Done when each goroutine has an owner that can stop and wait for it and contains its own panic, each channel has exactly one closer, and the package passes `go test -race`.
 
-Enforced by go-gates: `init()` side effects, `os.Exit` and `log.Fatal` outside `main`, `go vet` copylocks, `go test -race`.
+Enforced by go-gates: a goroutine with no `recover()` (S18, warning), `init()` side effects, `os.Exit` and `log.Fatal` outside `main` (revive deep-exit), `go vet` copylocks, `go test -race`.
 
-Sources: the [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0), [Effective Go](https://go.dev/doc/effective_go) and the Go blog post ["Share Memory By Communicating"](https://go.dev/blog/share-memory-by-communicating).
+Sources: the [`sync.WaitGroup.Go` doc](https://pkg.go.dev/sync#WaitGroup.Go), the [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0), [Effective Go](https://go.dev/doc/effective_go) and the Go blog post ["Share Memory By Communicating"](https://go.dev/blog/share-memory-by-communicating).
