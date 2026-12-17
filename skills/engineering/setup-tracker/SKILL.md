@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 These paths are fixed, so the skill never asks for them:
 
-- **Work folder:** `<memory>/<repo>/specs/<feature>/`, where `<memory>` is `$AI_MEMORY_HOME` when set and `~/.ai-memory` otherwise, and `<repo>` is the repository name. One folder per feature holds `spec.md`, `issues/NN-<slug>.md` and `verify.md`.
+- **Work folder:** `<memory>/<repo>/specs/<feature>/`, where `<memory>` is `$AI_MEMORY_HOME` when set and `~/.ai-memory` otherwise, and `<repo>` is the repository name. One folder per feature holds `spec.md`, `issues/NN-<slug>.md` and `verify.md` (`verify-NN.md` for one issue).
 - **Reviews:** `<memory>/<repo>/reviews/`.
 - **Link:** `.scratch` in the clone points to `<memory>/<repo>/`, so the IDE shows specs and reviews, and `.git/info/exclude` keeps it out of git.
 - **Config:** `~/.config/agent-skills/repos/<owner>-<repo>.md`, one file per repository, keyed by the `origin` remote. Each setup skill writes only its own section. Machine settings live in `~/.config/agent-skills/user.md`.

@@ -4,7 +4,7 @@ Applies when the target is a pull request, usually someone else's. Approve when 
 
 ## Read-only
 
-Never post, approve, request changes, comment on the tracker or touch the working tree (no checkout, stash or reset). Read with `git fetch`, `git show <ref>:<path>` and `git diff`. Publishing needs the user's approval of the exact text.
+Never post, approve, request changes, comment on the tracker or touch the user's working tree (no checkout, stash or reset there). A throwaway worktree elsewhere is not the user's working tree. Read with `git fetch`, `git show <ref>:<path>` and `git diff`. Publishing needs the user's approval of the exact text.
 
 ## What can block
 
@@ -13,7 +13,7 @@ A teammate's pull request is held to the project's standard, not to this kit's. 
 ## Facts and scope
 
 - Run `gh pr view <n> --json title,body,baseRefName,headRefName,headRefOid,commits,files,reviews` and `gh pr checks <n>`.
-- Diff against the pull request's real base, which may be another feature branch in a stack: `git diff origin/<base>...origin/<head>`. This replaces step 1's diff. Run `go-gates` as `check.sh --base origin/<base> --added-only --repo-lint "<config Lint>" --waive "<config waivers>" --race` so style findings land only on added lines, and read the log file it names, since the console shows the first lines only. Skip IDE inspections, since the IDE holds another branch.
+- Diff against the pull request's real base, which may be another feature branch in a stack: `git diff origin/<base>...origin/<head>`. This replaces step 1's diff. The gates must run on the pull request's code, not on the user's branch, so create a throwaway worktree with `git worktree add --detach <tmp dir> origin/<head>` and run `go-gates` from it as `check.sh --root <tmp dir> --base origin/<base> --added-only --repo-lint "<config Lint>" --waive "<config waivers>" --race`. Read the log file it names, since the console shows the first lines only, then remove the worktree with `git worktree remove --force <tmp dir>`. Skip IDE inspections, since the IDE holds another branch.
 - Report only lines the pull request adds or changes, or behavior they introduce. Code from a stacked base, untouched lines and "the same problem exists elsewhere" are not findings. Existing code appears only as evidence.
 - Name dependencies in other repositories the change relies on, such as an endpoint another pull request adds, and their merge order.
 - Read existing threads with `gh api repos/{owner}/{repo}/pulls/<n>/comments` and the review bodies. Raise nothing already raised, and check that replies saying a point was addressed are true at head.
