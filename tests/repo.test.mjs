@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -19,6 +19,22 @@ describe('skill lint and catalog', () => {
   it('every skill passes the structural lint', () => {
     const r = node('lint-skills.mjs');
     assert.equal(r.code, 0, r.out);
+  });
+
+  it('rejects a shell script shipped inside a skill', () => {
+    const dir = join(ROOT, 'skills', 'go', 'go-gates', 'scripts');
+    const created = !existsSync(dir);
+    mkdirSync(dir, { recursive: true });
+    const script = join(dir, 'probe.sh');
+    writeFileSync(script, '#!/bin/sh\n', { mode: 0o755 });
+    try {
+      const r = node('lint-skills.mjs');
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, /probe\.sh: skills ship no shell scripts/);
+    } finally {
+      rmSync(script, { force: true });
+      if (created) rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('catalog.json matches the skills tree', () => {

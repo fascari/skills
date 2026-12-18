@@ -8,7 +8,7 @@ const DESCRIPTION_MAX = 300;
 const SKILL_MAX = 6 * 1024;
 const REFERENCE_MAX = 6 * 1024;
 const KNOWN_EXTRA_TOKENS = new Set(['go-skills']);
-const TEXT_EXT = new Set(['.md', '.sh', '.mjs', '.json', '.yml', '.yaml', '.go']);
+const TEXT_EXT = new Set(['.md', '.mjs', '.json', '.yml', '.yaml', '.go']);
 
 const errors = [];
 const fail = (where, message) => errors.push(`${where}: ${message}`);
@@ -42,9 +42,7 @@ for (const skill of skills) {
       if (refSize > REFERENCE_MAX) fail(relative(ROOT, file), `reference is ${refSize} bytes, limit is ${REFERENCE_MAX}`);
       if (!skill.text.includes(rel)) fail(relative(ROOT, file), `not linked from SKILL.md (expected the text "${rel}")`);
     }
-    if (rel.startsWith(`scripts${'/'}`) && extname(file) === '.sh') {
-      if ((statSync(file).mode & 0o111) === 0) fail(relative(ROOT, file), 'script is not executable');
-    }
+    if (extname(file) === '.sh') fail(relative(ROOT, file), 'skills ship no shell scripts; the checks live in go-gates');
   }
 }
 
@@ -104,7 +102,7 @@ for (const file of files) {
 const providerRe = /Claude Code|\bCodex\b|\bCopilot\b|\bOpenCode\b|\bGrok\b|~\/\.(?:claude|codex|copilot|grok)\b|\.config\/opencode/i;
 const invokeRe = new RegExp(`(?:^|[\\s\`(])[/$@](${[...names].join('|')})\\b`);
 for (const file of listFiles(join(ROOT, 'skills'))) {
-  if (!TEXT_EXT.has(extname(file)) && extname(file) !== '.sh') continue;
+  if (!TEXT_EXT.has(extname(file))) continue;
   readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
     const where = `${relative(ROOT, file)}:${i + 1}`;
     if (line.startsWith('Source:')) return;
