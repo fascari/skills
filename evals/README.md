@@ -14,7 +14,7 @@ Evals answer one question: does installing these skills make an agent produce be
 
 ## Graders
 
-- **gates** runs the `go-gates` check on the result: format, vet, lint, style rules and tests. It needs Go and network or a module cache, because it runs `go run github.com/fascari/go-gates/cmd/go-gates@v0.1.0`.
+- **gates** runs the `go-gates` check on the result: format, vet, lint, style rules and tests. It needs Go and network or a module cache, because it runs go-gates through `go run`, at the version written in the `go-gates` skill.
 - **file-exists** checks that a file was created in the expected place.
 - **regex** requires or forbids a pattern in matching files (for example `%w` must appear, `log.` must not).
 

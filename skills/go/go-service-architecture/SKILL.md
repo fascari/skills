@@ -45,10 +45,10 @@ Business rules live in the domain or use case layer. Handlers only parse and res
 3. Run the gate against the project root and fix every `ERROR`:
 
 ```bash
-go run github.com/fascari/go-gates/cmd/go-gates@v0.1.0 arch <repo-root>
+go-gates arch <repo-root>
 ```
 
-Exit 0 means no universal invariant is violated, exit 1 means at least one `ERROR`, and a `WARN` flags an optional concern to confirm. Through `go run`, a nonzero exit prints `exit status N` and exits 1, so read that line. The gate costs no tokens, so run it before asking for any model review.
+Exit 0 means no universal invariant is violated, exit 1 means at least one `ERROR`, and a `WARN` flags an optional concern to confirm. `go-gates` is defined in the `go-gates` skill, which also says how to read its exit status. The gate costs no tokens, so run it before asking for any model review.
 
 Done when the gate exits 0 and no model, DTO or storage type crossed a layer boundary.
 

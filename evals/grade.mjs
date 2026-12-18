@@ -3,8 +3,12 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { ROOT } from '../scripts/lib/skills.mjs';
 
-export const GO_GATES = ['run', 'github.com/fascari/go-gates/cmd/go-gates@v0.1.0'];
+const SKILL = readFileSync(join(ROOT, 'skills', 'go', 'go-gates', 'SKILL.md'), 'utf8');
+const VERSION = SKILL.match(/go-gates@(v\d+\.\d+\.\d+)/)[1];
+
+export const GO_GATES = ['run', `github.com/fascari/go-gates/cmd/go-gates@${VERSION}`];
 
 function walk(dir) {
   const out = [];

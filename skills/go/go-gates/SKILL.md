@@ -9,7 +9,7 @@ Commands decide pass or fail. A model verdict never replaces a build, a vet run,
 
 ## Run
 
-`go-gates` below stands for `go run github.com/fascari/go-gates/cmd/go-gates@v0.1.0`, which needs Go and, the first time, network or a module cache. An installed `go-gates` of that version works the same. It reads the project's recorded checks, CI files and waivers itself, from the repo config that `setup-go-skills` wrote, and its first output line names the file it used. Pass no check flags. What the project's CI catches, these gates catch too, and the rules here come on top. The project wins only where it recorded a convention.
+`go-gates` below stands for `go run github.com/fascari/go-gates/cmd/go-gates@v0.1.1`, which needs Go and, the first time, network or a module cache. An installed `go-gates` of that version works the same. It reads the project's recorded checks, CI files and waivers itself, from the repo config that `setup-go-skills` wrote, and its first output line names the file it used. Pass no check flags. What the project's CI catches, these gates catch too, and the rules here come on top. The project wins only where it recorded a convention.
 
 ```bash
 go-gates check --base main --race

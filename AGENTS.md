@@ -39,4 +39,6 @@ npm run check    # lint, catalog check, scrub and tests
 npm run catalog  # regenerate catalog.json after adding or editing a skill
 ```
 
+The go-gates version is written in one place, `skills/go/go-gates/SKILL.md`, and the evals read it from there. A test fails when it appears anywhere else. To upgrade, publish a tag in go-gates, then change that line.
+
 Run `npm run catalog` whenever a skill is added, renamed or its description changes, then `npm run check`.

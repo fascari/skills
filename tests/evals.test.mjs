@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
-import { ROOT } from '../scripts/lib/skills.mjs';
+import { ROOT, listFiles } from '../scripts/lib/skills.mjs';
 import { GO_GATES, grade } from '../evals/grade.mjs';
 
 const EVALS = join(ROOT, 'evals');
@@ -63,6 +63,22 @@ describe('graders discriminate on the testing-table scenario', { skip: !hasGoGat
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('go-gates version', () => {
+  it('is written in the go-gates skill only', () => {
+    const pinned = [join(ROOT, 'skills'), EVALS]
+      .flatMap((dir) => listFiles(dir))
+      .filter((file) => !file.includes(`${join(EVALS, 'results')}`))
+      .filter((file) => /go-gates@v\d/.test(readFileSync(file, 'utf8')))
+      .map((file) => relative(ROOT, file));
+    assert.deepEqual(pinned, [join('skills', 'go', 'go-gates', 'SKILL.md')]);
+  });
+
+  it('is the one the grader runs', () => {
+    const skill = readFileSync(join(ROOT, 'skills', 'go', 'go-gates', 'SKILL.md'), 'utf8');
+    assert.ok(skill.includes(GO_GATES[1]), `${GO_GATES[1]} is not in the go-gates skill`);
   });
 });
 
