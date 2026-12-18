@@ -3,9 +3,8 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { ROOT } from '../scripts/lib/skills.mjs';
 
-const CHECK = join(ROOT, 'skills', 'go', 'go-gates', 'scripts', 'check.sh');
+export const GO_GATES = ['run', 'github.com/fascari/go-gates/cmd/go-gates@v0.1.0'];
 
 function walk(dir) {
   const out = [];
@@ -30,7 +29,7 @@ function filesMatching(dir, glob) {
 
 const graders = {
   gates(dir, { args = [] }) {
-    const r = spawnSync('bash', [CHECK, '--root', dir, ...args], { encoding: 'utf8' });
+    const r = spawnSync('go', [...GO_GATES, 'check', '--root', dir, ...args], { encoding: 'utf8' });
     return { pass: r.status === 0, detail: `${r.stdout}${r.stderr}`.trim().split('\n').slice(-12).join('\n') };
   },
   'file-exists'(dir, { glob }) {

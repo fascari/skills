@@ -5,11 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { ROOT } from '../scripts/lib/skills.mjs';
-import { grade } from '../evals/grade.mjs';
+import { GO_GATES, grade } from '../evals/grade.mjs';
 
 const EVALS = join(ROOT, 'evals');
 const config = JSON.parse(readFileSync(join(EVALS, 'scenarios.json'), 'utf8'));
-const hasGo = spawnSync('go', ['version']).status === 0;
+const hasGoGates = spawnSync('go', [...GO_GATES, 'version']).status === 0;
 
 function workdir(solution) {
   const dir = mkdtempSync(join(tmpdir(), 'fs-eval-'));
@@ -30,7 +30,7 @@ describe('scenarios', () => {
   });
 });
 
-describe('graders discriminate on the testing-table scenario', { skip: !hasGo }, () => {
+describe('graders discriminate on the testing-table scenario', { skip: !hasGoGates }, () => {
   const scenario = config.scenarios.find((s) => s.id === 'testing-table');
 
   it('pass a solution that follows go-testing', () => {

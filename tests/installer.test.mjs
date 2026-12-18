@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -76,12 +76,6 @@ describe('add', () => {
     await cli('add', '--provider', 'codex', '--group', 'engineering');
     assert.ok(existsSync(join(agentsDir(), 'codebase-design')));
     assert.equal(existsSync(join(agentsDir(), 'go-style')), false);
-  });
-
-  it('preserves the executable bit of bundled scripts', async () => {
-    await cli('add', '--provider', 'claude', '--skill', 'go-gates');
-    const mode = statSync(join(claudeDir(), 'go-gates', 'scripts', 'check.sh')).mode;
-    assert.ok((mode & 0o111) !== 0, 'check.sh must stay executable');
   });
 
   it('writes a manifest and a second run changes nothing', async () => {

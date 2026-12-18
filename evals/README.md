@@ -9,13 +9,12 @@ Evals answer one question: does installing these skills make an agent produce be
 | `scenarios.json` | Prompts with the skill each one exercises and its deterministic graders |
 | `fixtures/projects/lending/` | A small Go module the agent works on |
 | `fixtures/solutions/` | A good and a bad reference solution, used to prove the graders discriminate |
-| `fixtures/go-gates/` | Fixtures for the `go-gates` scripts |
-| `grade.mjs` | The graders: `gates` (runs `check.sh`), `file-exists`, `regex` |
+| `grade.mjs` | The graders: `gates` (runs `go-gates check`), `file-exists`, `regex` |
 | `run.mjs` | Live runner that drives your agent command with and without the skills |
 
 ## Graders
 
-- **gates** runs the `go-gates` check on the result: format, vet, lint, style greps and tests.
+- **gates** runs the `go-gates` check on the result: format, vet, lint, style rules and tests. It needs Go and network or a module cache, because it runs `go run github.com/fascari/go-gates/cmd/go-gates@v0.1.0`.
 - **file-exists** checks that a file was created in the expected place.
 - **regex** requires or forbids a pattern in matching files (for example `%w` must appear, `log.` must not).
 

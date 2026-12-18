@@ -83,4 +83,4 @@ Never write a redundant cast like `new(int(0))`. When fixing a test file, update
 
 Done when no changed line uses a legacy pattern that the project's Go version has a replacement for.
 
-Enforced by go-gates as failures when `go.mod` allows the replacement: nested `append`, and through golangci `modernize` and `usetesting` pointer helpers, `interface{}` and background contexts in tests. Reported as warnings: `wg.Add(1)`, `errors.As(`, `sort.Slice(`, `time.Now().Sub(`, three-clause integer loops.
+Enforced by go-gates as failures when `go.mod` allows the replacement: nested `append`, and through golangci `modernize` and `usetesting` pointer helpers, `interface{}` and background contexts in tests. `wg.Add(1)`, `errors.As(`, `sort.Slice(`, `time.Now().Sub(` and three-clause integer loops are left to the golangci `modernize` and `staticcheck` linters, when the config enables them.

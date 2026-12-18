@@ -1,6 +1,6 @@
 # Invariants
 
-The canonical base shape every service in this layout satisfies, whether hand built or generated from a scaffold. `scripts/conformance.sh` checks it. Universal invariants always hold and fail the gate. Objective-varying concerns are checked only when the project uses them and only warn.
+The canonical base shape every service in this layout satisfies, whether hand built or generated from a scaffold. `go-gates arch` checks it. Universal invariants always hold and fail the gate. Objective-varying concerns are checked only when the project uses them and only warn.
 
 ## Universal invariants (ERROR)
 

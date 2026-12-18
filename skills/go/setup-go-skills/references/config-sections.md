@@ -24,7 +24,7 @@ Updated: <date>
 ```markdown
 ## IDE
 JetBrains MCP: <http://127.0.0.1:<port>/stream | none>
-Access: MCP when the session has the tools, else JSON-RPC over HTTP through go-gates' scripts/ide-problems.sh
+Access: MCP when the session has the tools, else JSON-RPC over HTTP through `go-gates ide`
 Inspections: get_file_problems with errorsOnly false on each changed file
 Updated: <date>
 ```
