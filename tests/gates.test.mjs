@@ -1,17 +1,25 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 import { ROOT } from '../scripts/lib/skills.mjs';
 
 const GATES = join(ROOT, 'skills', 'go', 'go-gates', 'scripts');
 const FIXTURES = join(ROOT, 'evals', 'fixtures', 'go-gates');
 
+// An empty config dir, so a run never reads the developer's own repo configs.
+const EMPTY_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'fs-gates-empty-'));
+after(() => rmSync(EMPTY_CONFIG_DIR, { recursive: true, force: true }));
+
 function sh(script, args, cwd = ROOT, env = {}) {
-  const r = spawnSync('bash', [join(GATES, script), ...args], { cwd, encoding: 'utf8', env: { ...process.env, ...env } });
+  const r = spawnSync('bash', [join(GATES, script), ...args], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, AGENT_SKILLS_CONFIG_DIR: EMPTY_CONFIG_DIR, ...env },
+  });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 }
 
@@ -292,6 +300,198 @@ describe('check.sh project checks', () => {
       assert.doesNotMatch(fresh.out, /CI file ci\.yml changed/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('check.sh repo config', () => {
+  const GO_SECTION = [
+    '## Go',
+    'Go version: 1.26',
+    'CI checks:',
+    '- echo first-check (CI: ci.yml:3)',
+    '- CI only: image build (CI: ci.yml:9), needs the registry',
+    '- echo second-check',
+    'CI sources: ci.yml other.yml',
+    'Test: go test ./...',
+    'Waivers:',
+    '- S7: hand-written doubles, per CODEOWNERS:24',
+    '- gochecknoglobals: package level vars, per lint.yml:2',
+    'Updated: 2000-01-01',
+    '',
+  ].join('\n');
+
+  const setup = (remote = '') => {
+    const dir = mkdtempSync(join(tmpdir(), 'fs-gates-'));
+    const cfgDir = mkdtempSync(join(tmpdir(), 'fs-gates-cfg-'));
+    const git = (...args) =>
+      execFileSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.com', ...args], { cwd: dir });
+    git('init', '-q', '-b', 'main');
+    if (remote) git('remote', 'add', 'origin', remote);
+    writeFileSync(join(dir, 'go.mod'), 'module example.com/x\n\ngo 1.26\n');
+    writeFileSync(join(dir, 'a.go'), 'package x\n');
+    writeFileSync(join(dir, 'ci.yml'), 'steps: []\n');
+    git('add', '-A');
+    git('commit', '-q', '-m', 'init');
+    writeFileSync(join(dir, 'a.go'), 'package x\n\nfunc F() {}\n');
+    mkdirSync(join(cfgDir, 'repos'));
+    return { dir, cfgDir, env: { AGENT_SKILLS_CONFIG_DIR: cfgDir } };
+  };
+  const cleanup = (...dirs) => dirs.forEach((d) => rmSync(d, { recursive: true, force: true }));
+
+  it('turns the checks, CI-only check, source, date and waivers of the config into gates', () => {
+    const { dir, cfgDir, env } = setup('git@example.com:acme/widgets.git');
+    try {
+      const file = join(cfgDir, 'repos', 'acme-widgets.md');
+      writeFileSync(file, `# acme-widgets\n\n${GO_SECTION}\n## Branch\nName: x\n`);
+      const r = sh('check.sh', ['--root', dir, '--no-test'], ROOT, env);
+      assert.match(r.out, new RegExp(`^config: ${file}$`, 'm'));
+      assert.match(r.out, /PASS\s+project check: echo first-check$/m);
+      assert.match(r.out, /PASS\s+project check: echo second-check$/m);
+      assert.match(r.out, /NOT RUN\s+CI check: image build \(runs only in CI\)/);
+      assert.match(r.out, /WARN\s+CI file ci\.yml changed on \d{4}-\d{2}-\d{2}, after the checks were recorded on 2000-01-01/);
+      assert.doesNotMatch(r.out, /CI file other\.yml changed/);
+      assert.match(r.out, /1 CI-only check\(s\) not run/);
+    } finally {
+      cleanup(dir, cfgDir);
+    }
+  });
+
+  it('passes the waivers of the config on to the style greps', () => {
+    const { dir, cfgDir, env } = setup('git@example.com:acme/widgets.git');
+    try {
+      writeFileSync(join(cfgDir, 'repos', 'acme-widgets.md'), GO_SECTION);
+      writeFileSync(join(dir, 'a_test.go'), 'package x\n\ntype fakeRepo struct{}\n');
+      const waived = sh('check.sh', ['--root', dir, '--no-test'], ROOT, env);
+      assert.match(waived.out, /WARN\s+S7 .*waived by the project/);
+      const direct = sh('check.sh', ['--root', dir, '--no-test', '--no-config'], ROOT, env);
+      assert.doesNotMatch(direct.out, /waived by the project/);
+    } finally {
+      cleanup(dir, cfgDir);
+    }
+  });
+
+  it('reads "Waivers: none" as no waivers and keeps Branch lines out of the checks', () => {
+    const { dir, cfgDir, env } = setup('https://example.com/acme/widgets.git');
+    try {
+      writeFileSync(
+        join(cfgDir, 'repos', 'acme-widgets.md'),
+        '## Go\nCI checks:\n- echo only-check (CI: ci.yml:1)\nWaivers: none\nUpdated: 2999-01-01\n\n## Branch\nCI checks:\n- echo leaked\nWaivers:\n- S7: leaked\n',
+      );
+      const r = sh('check.sh', ['--root', dir, '--no-test'], ROOT, env);
+      assert.match(r.out, /PASS\s+project check: echo only-check$/m);
+      assert.doesNotMatch(r.out, /leaked/);
+    } finally {
+      cleanup(dir, cfgDir);
+    }
+  });
+
+  it('says so when there is no config file, and keeps the SKIPPED line', () => {
+    const { dir, cfgDir, env } = setup('git@example.com:acme/widgets.git');
+    try {
+      const r = sh('check.sh', ['--root', dir, '--no-test'], ROOT, env);
+      assert.match(r.out, /^config: none \(run the setup-go-skills skill\)$/m);
+      assert.match(r.out, /SKIPPED\s+project checks: none recorded/);
+    } finally {
+      cleanup(dir, cfgDir);
+    }
+  });
+
+  it('says so when there is no origin remote', () => {
+    const { dir, cfgDir, env } = setup();
+    try {
+      const r = sh('check.sh', ['--root', dir, '--no-test'], ROOT, env);
+      assert.match(r.out, /^config: none \(run the setup-go-skills skill\)$/m);
+    } finally {
+      cleanup(dir, cfgDir);
+    }
+  });
+
+  it('finds the same file for an ssh, scp-like and https origin', () => {
+    for (const remote of [
+      'git@example.com:acme/widgets.git',
+      'ssh://git@example.com:22/acme/widgets.git',
+      'https://example.com/acme/widgets.git',
+      'https://example.com/acme/widgets',
+    ]) {
+      const { dir, cfgDir, env } = setup(remote);
+      try {
+        writeFileSync(join(cfgDir, 'repos', 'acme-widgets.md'), GO_SECTION);
+        const r = sh('check.sh', ['--root', dir, '--no-test'], ROOT, env);
+        assert.match(r.out, new RegExp(`^config: ${join(cfgDir, 'repos', 'acme-widgets.md')}$`, 'm'), remote);
+      } finally {
+        cleanup(dir, cfgDir);
+      }
+    }
+  });
+
+  it('reports a config file without a Go section', () => {
+    const { dir, cfgDir, env } = setup('git@example.com:acme/widgets.git');
+    try {
+      writeFileSync(join(cfgDir, 'repos', 'acme-widgets.md'), '## Branch\nName: x\n');
+      const r = sh('check.sh', ['--root', dir, '--no-test'], ROOT, env);
+      assert.match(r.out, /^config: none \(.*has no ## Go section/m);
+    } finally {
+      cleanup(dir, cfgDir);
+    }
+  });
+
+  it('uses the file named by --config, and a missing one is a usage error', () => {
+    const { dir, cfgDir, env } = setup('git@example.com:acme/widgets.git');
+    try {
+      const file = join(cfgDir, 'custom.md');
+      writeFileSync(file, '## Go\nCI checks:\n- echo from-custom\n');
+      const r = sh('check.sh', ['--root', dir, '--no-test', '--config', file], ROOT, env);
+      assert.match(r.out, new RegExp(`^config: ${file}$`, 'm'));
+      assert.match(r.out, /PASS\s+project check: echo from-custom$/m);
+      const missing = sh('check.sh', ['--root', dir, '--no-test', '--config', join(cfgDir, 'nope.md')], ROOT, env);
+      assert.equal(missing.code, 2);
+    } finally {
+      cleanup(dir, cfgDir);
+    }
+  });
+
+  it('stops with a usage error on a recorded check that holds a placeholder', () => {
+    const { dir, cfgDir, env } = setup('git@example.com:acme/widgets.git');
+    try {
+      writeFileSync(
+        join(cfgDir, 'repos', 'acme-widgets.md'),
+        '## Go\nCI checks:\n- echo ok (CI: ci.yml:1)\n- tools/check.sh ./<service>/... (CI: ci.yml:2)\nUpdated: 2999-01-01\n',
+      );
+      const r = sh('check.sh', ['--root', dir, '--no-test'], ROOT, env);
+      assert.equal(r.code, 2);
+      assert.match(r.out, /placeholder, which cannot run as written: tools\/check\.sh \.\/<service>\/\.\.\./);
+      assert.doesNotMatch(r.out, /PASS|FAIL/);
+      const bypass = sh('check.sh', ['--root', dir, '--no-test', '--repo-lint', 'true'], ROOT, env);
+      assert.equal(bypass.code, 0, bypass.out);
+    } finally {
+      cleanup(dir, cfgDir);
+    }
+  });
+
+  it('ignores the file with --no-config', () => {
+    const { dir, cfgDir, env } = setup('git@example.com:acme/widgets.git');
+    try {
+      writeFileSync(join(cfgDir, 'repos', 'acme-widgets.md'), GO_SECTION);
+      const r = sh('check.sh', ['--root', dir, '--no-test', '--no-config'], ROOT, env);
+      assert.match(r.out, /^config: none \(--no-config\)$/m);
+      assert.doesNotMatch(r.out, /echo first-check/);
+    } finally {
+      cleanup(dir, cfgDir);
+    }
+  });
+
+  it('does not read the file when a check flag is given', () => {
+    const { dir, cfgDir, env } = setup('git@example.com:acme/widgets.git');
+    try {
+      writeFileSync(join(cfgDir, 'repos', 'acme-widgets.md'), GO_SECTION);
+      const r = sh('check.sh', ['--root', dir, '--no-test', '--repo-lint', 'echo explicit'], ROOT, env);
+      assert.match(r.out, /^config: not read/m);
+      assert.match(r.out, /PASS\s+project check: echo explicit$/m);
+      assert.doesNotMatch(r.out, /echo first-check/);
+      assert.doesNotMatch(r.out, /image build/);
+    } finally {
+      cleanup(dir, cfgDir);
     }
   });
 });

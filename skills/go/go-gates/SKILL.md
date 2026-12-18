@@ -9,22 +9,21 @@ Commands decide pass or fail. A model verdict never replaces a build, a vet run,
 
 ## Run
 
-Read the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md` first (written by `setup-go-skills`). Pass each CI check it lists that runs locally as `--repo-lint`, each one that only runs in CI as `--ci-only`, its CI files as `--ci-source` with `--config-date`, and its waivers as `--waive`. What the project's CI catches, these gates catch too, and the rules here come on top. The project wins only where it recorded a convention.
+The script reads the project's recorded checks, CI files and waivers itself, from the repo config that `setup-go-skills` wrote, and its first output line names the file it used. Pass no check flags. What the project's CI catches, these gates catch too, and the rules here come on top. The project wins only where it recorded a convention.
 
 ```bash
-bash <skill-dir>/scripts/check.sh --repo-lint "<ci check>" --repo-lint "<ci check>" --ci-only "<name>" --ci-source <ci file> --config-date <Updated> --waive "<codes and linters>"
 bash <skill-dir>/scripts/check.sh --base main --race
 bash <skill-dir>/scripts/check.sh --root <worktree at the PR head> --base origin/main --added-only   # a pull request
 bash <skill-dir>/scripts/check.sh --all --integration
 ```
 
-Run it from the module root or pass `--root`. Exit 0 means no gate failed, 1 that one did, and 2 a usage error such as an unknown `--base` ref, where no gate ran. Treat 2 as not checked, never as a pass. Without a config, run without those flags and suggest the `setup-go-skills` skill. A CI check marked NOT RUN, or a WARN that a CI file changed after the config was recorded, goes in the report, and nothing is called done on a check that did not run.
+Run it from the module root or pass `--root`. Exit 0 means no gate failed, 1 that one did, and 2 a usage error such as an unknown `--base` ref, where no gate ran. Treat 2 as not checked, never as a pass. When the first line says `config: none`, say so in the report and suggest the `setup-go-skills` skill. A CI check marked NOT RUN, or a WARN that a CI file changed after the config was recorded, goes in the report, and nothing is called done on a check that did not run.
 
 | Gate | What it runs | Pass when |
 |---|---|---|
 | format | `gofmt -l` on changed files | no file listed |
 | vet | `go vet` on changed packages | exit 0 |
-| project checks | each `--repo-lint` command, the ones the project's CI runs. `--ci-only` ones print NOT RUN | exit 0 for each |
+| project checks | each CI check the config lists that runs here. CI-only ones print NOT RUN | exit 0 for each |
 | golangci-lint | the project's golangci config, else the user's `~/.config/agent-skills/golangci.yml`, else the kit's `golangci.example.yml`, never golangci's bare defaults. The output names which. Only findings on added or edited lines unless `--all` | exit 0 |
 | style greps | `scripts/style-greps.sh` | no HARD finding |
 | tests | `go test -count=1` on changed packages, `-race` and `-tags integration` on request | exit 0 |

@@ -1,6 +1,6 @@
 # Config sections
 
-The two sections `setup-go-skills` writes, in the shape to use.
+The two sections `setup-go-skills` writes, in the shape to use. The `## Go` section is a parser contract: `go-gates` reads it by label (`CI checks:`, `CI sources:`, `Waivers:`, `Updated:`), so keep each label and bullet form exactly as shown. Each CI check is run as written from the module root, so record a command with real paths and no `<placeholder>`; `go-gates` stops with a usage error on one.
 
 ## Repository config section
 
