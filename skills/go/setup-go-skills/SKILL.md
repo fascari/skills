@@ -12,7 +12,7 @@ The `go-*` skills fire from their descriptions, but a description is a weak poin
 
 1. **Explore.** Read what exists and assume nothing:
    - `go.mod`: the `go` version, so version-gated idioms stay valid (`go-modern`).
-   - Every check the project's CI runs on code, not only lint and tests: read the CI config, whatever runs it (a workflow file, a `cloudbuild*.yml`, a pipeline file), and follow each step into the `Makefile` targets and scripts under `tools/` or `bin/` it calls. A check the project ships itself, such as a repository checker, counts. Record each with the CI file and line. Try each one locally and keep the command that works. One that cannot run here, for example for lack of a private image or credentials, is recorded as CI only, with the reason. Build, push and deploy steps are not checks. Note whether the project has its own golangci config. Leave out a check `go-gates` already runs, because listing it makes it run twice: gofmt, `go vet`, `go test`, golangci-lint with the project's config, and `go-gates` itself.
+   - Every check the project's CI runs on code, not only lint and tests: read the CI config, whatever runs it (a workflow file, a `cloudbuild*.yml`, a pipeline file), and follow each step into the `Makefile` targets and scripts under `tools/` or `bin/` it calls. A check the project ships itself, such as a repository checker, counts. Record each with the CI file and line. Try each one locally from the module root and keep the command that works, written as it runs, with real paths and no `<placeholder>`. In a monorepo, ask which services to record. One that cannot run here, for example for lack of a private image or credentials, is recorded as CI only, with the reason. Build, push and deploy steps are not checks. Note whether the project has its own golangci config. Leave out a check `go-gates` already runs, because listing it makes it run twice: gofmt, `go vet`, `go test`, golangci-lint with the project's config, and `go-gates` itself.
    - Whether it generates mocks (mockery or mockgen config, `go:generate` lines) or writes them by hand.
    - Its documented conventions: `AGENTS.md`, `CLAUDE.md`, the contributing guide and the lint config. List each one that contradicts a `go-*` rule or a go-gates check, with the file and line that states it.
    - Whether it uses the `go-service-architecture` layout (`internal/app/*/domain`, `usecase`, `handler`, `internal/bootstrap`).
@@ -41,7 +41,7 @@ Before writing Go, read the `## Go` section of `~/.config/agent-skills/repos/<ow
 - Writing or editing `*_test.go`, fixtures or mocks: load `go-testing`.
 - Goroutines, channels, locks or context cancellation: load `go-concurrency`.
 - Creating, moving or splitting a package or file: load `go-design`.
-- After changes: run `go-gates` with the config's CI checks and waivers before reporting done.
+- After changes: run `go-gates`, which reads that config itself, before reporting done.
 - Review: run `review-change`, which uses `go-review` for Go standards.
 <!-- go-skills:end -->
 ```
@@ -52,4 +52,4 @@ Add this line only when the layout was detected or the user asked to adopt it:
 - This project uses the service layout: load `go-service-architecture` for domain, use case, handler, wiring and HTTP error work.
 ```
 
-Done when the `## Go` section exists with the real version, every CI check with its source and cited waivers, the global instruction file holds exactly one `go-skills` block with nothing outside its markers changed, and the repository has no new or modified file.
+Done when the `## Go` section exists with the real version, every CI check with its source, each one runnable from the module root with no `<placeholder>`, and cited waivers, the global instruction file holds exactly one `go-skills` block with nothing outside its markers changed, and the repository has no new or modified file.
