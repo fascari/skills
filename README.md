@@ -1,6 +1,8 @@
+![From an unclear ticket to a reviewed commit: a tangled idea, a question, a checked task, a review and a commit](docs/images/banner.svg)
+
 # skills
 
-Agent skills for software engineering: a task flow from an unclear ticket to a reviewed commit, Go rules, and an installer for Claude Code, Codex CLI, GitHub Copilot, OpenCode and Grok.
+Agent skills for software engineering: a task flow from an unclear ticket to a reviewed commit, language rule sets (Go first), and an installer for Claude Code, Codex CLI, GitHub Copilot, OpenCode and Grok.
 
 Documentation: [felipeascari.dev/skills](https://felipeascari.dev/skills/)
 
@@ -18,22 +20,35 @@ The installer copies skills into each tool's directory, keeps any skill you edit
 
 ## Start
 
-Invoke `which-skill` in the agent you use and describe what you want to do. It names the skill to run next and stops.
-
-Once you know the flow, start with `implement-task` for a clear ticket, `clarify-task` when the behavior is still open, or `plan-delivery` when the work holds more than one behavior a user can demo on its own or spans repositories. Nothing is committed until you run `committing-changes`. The [task flow](docs/flow.md) shows how the steps connect.
-
-To keep specs across sessions, invoke `setup-tracker` once per repository to choose whether specs and issues go to an issue tracker or stay as local Markdown outside the repository. In a Go repository, invoke `setup-go-skills` once so the agent loads the right Go skill for each change.
+Invoke `which-skill` in the agent you use and describe what you want to do. It names the skill to run next and stops. Nothing is committed until you run `committing-changes`, and [the task flow](docs/flow.md) shows how the steps connect.
 
 ## Skills
 
-You invoke the first group. The agent loads the second on its own when the task fits.
+### You invoke
 
-| | You invoke | The agent loads |
-|---|---|---|
-| Task flow | `which-skill`, `clarify-task`, `plan-delivery`, `implement-task`, `setup-tracker`, `committing-changes`, `creating-pull-request`, `save-memory` | `verify-change`, `review-change`, `codebase-design`, `remove-ai-tells` |
-| Go | `setup-go-skills` | `go-style`, `go-testing`, `go-errors`, `go-concurrency`, `go-modern`, `go-design`, `go-gates`, `go-review` |
+| Skill | Use it when |
+|---|---|
+| `which-skill` | you are not sure where to start |
+| `clarify-task` | the behavior of a ticket is still open |
+| `plan-delivery` | the work holds several behaviors, or spans repositories |
+| `implement-task` | the ticket is clear and you want it built and checked |
+| `committing-changes` | the changes are ready to be grouped into commits |
+| `creating-pull-request` | the branch is ready for review |
+| `setup-tracker` | once per repository, to choose where specs and issues live |
+| `save-memory` | you want something remembered across sessions |
 
-`go-service-architecture` is opt-in. Install it by name with `--skill go-service-architecture`.
+### The agent loads
+
+| Skill | When the task fits |
+|---|---|
+| `verify-change` | a change needs to be run, because tests cannot show its behavior |
+| `review-change` | a diff, branch or pull request needs a review |
+| `codebase-design` | you design a module or interface |
+| `remove-ai-tells` | a text needs cleaning before it is published |
+
+### Language sets
+
+Go is the first language with its own skills and setup. See [the Go guide](docs/go.md).
 
 ## Evals
 

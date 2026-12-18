@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="180" viewBox="440 150 1040 180" role="img" aria-labelledby="title">
+  <title id="title">From an unclear ticket to a reviewed commit</title>
+  <g fill="none" stroke="#64748B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(560 240)">
+      <path d="M-35-7.5C-12.5-27.5 17.5-20 22.5 0 27.5 20 5 30-12.5 17.5"/>
+      <path d="M-37.5 10C-15 25 12.5 10 35-10"/>
+      <path d="M-7.5-32.5C-17.5-7.5 0 15 10 32.5"/>
+      <path d="M17.5-27.5C7.5-7.5 12.5 15 27.5 25"/>
+    </g>
+    <g transform="translate(632 240)">
+      <path d="M0 0H46"/>
+      <path d="M44-8.5 56 0 44 8.5"/>
+    </g>
+    <g transform="translate(760 240)">
+      <circle r="36"/>
+      <path d="M-10.5-10.8A10.8 10.8 0 0 1 10.5-7.2C10.5 0-0.3 3.6-0.3 3.6"/>
+      <circle cx="0" cy="16" r="2.6" fill="#64748B" stroke="none"/>
+    </g>
+    <g transform="translate(832 240)">
+      <path d="M0 0H46"/>
+      <path d="M44-8.5 56 0 44 8.5"/>
+    </g>
+    <g transform="translate(960 240)">
+      <rect x="-34" y="-34" width="68" height="68" rx="16"/>
+      <path d="M-16 2-5 13 18-12" stroke="#14B8A6"/>
+    </g>
+    <g transform="translate(1032 240)">
+      <path d="M0 0H46"/>
+      <path d="M44-8.5 56 0 44 8.5"/>
+    </g>
+    <g transform="translate(1160 240)">
+      <circle cx="-9" cy="-9" r="26"/>
+      <path d="M9.4 9.4 32 32"/>
+    </g>
+    <g transform="translate(1232 240)">
+      <path d="M0 0H46"/>
+      <path d="M44-8.5 56 0 44 8.5"/>
+    </g>
+    <g transform="translate(1360 240)">
+      <path d="M-34 0H34"/>
+      <circle r="7.5" fill="#14B8A6" stroke="none"/>
+    </g>
+  </g>
+</svg>

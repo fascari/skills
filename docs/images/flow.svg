@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 930" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Task flow</title>
+  <desc id="desc">Start with which-skill if unsure. A clear task goes to implement-task, an unclear one to clarify-task, and one with several behaviors or repositories to plan-delivery. Implementation is then reviewed, optionally verified by running it, and committed once approved.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .node { fill: #2d343d; stroke: #94a3b8; stroke-width: 2; }
+      .main { fill: #12332f; stroke: #2dd4bf; stroke-width: 2.5; }
+      .name { font-size: 16px; font-weight: 600; fill: #f1f5f9; text-anchor: middle; dominant-baseline: central; }
+      .ask { font-size: 15px; fill: #e2e8f0; text-anchor: middle; dominant-baseline: central; }
+      .edge { fill: none; stroke: #94a3b8; stroke-width: 2; marker-end: url(#arrow); }
+      .soft { stroke-dasharray: 5 5; }
+      .label { font-size: 13px; fill: #cbd5e1; paint-order: stroke; stroke: #22272e; stroke-width: 5px; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <rect width="720" height="930" rx="16" fill="#22272e"/>
+
+  <rect class="node soft" x="250" y="16" width="220" height="36" rx="18"/>
+  <text class="ask" x="360" y="34">Not sure? Run which-skill</text>
+  <path class="edge soft" d="M360 52 V94"/>
+
+  <rect class="main" x="250" y="96" width="220" height="48" rx="12"/>
+  <text class="name" x="360" y="120">What is the task?</text>
+
+  <path class="edge" d="M300 144 L215 226"/>
+  <text class="label" x="226" y="176">unclear</text>
+  <path class="edge" d="M250 120 H40 V400 H78"/>
+  <text class="label" x="145" y="112" text-anchor="middle">several behaviors or repos</text>
+  <path class="edge" d="M440 144 V518"/>
+  <text class="label" x="448" y="330">clear</text>
+
+  <rect class="node" x="80" y="228" width="180" height="44" rx="10"/>
+  <text class="name" x="170" y="250">clarify-task</text>
+  <path class="edge" d="M170 272 V376"/>
+  <text class="label" x="178" y="326">otherwise</text>
+  <path class="edge" d="M260 250 H310 V518"/>
+  <text class="label" x="318" y="372">one behavior,</text>
+  <text class="label" x="318" y="390">one repo</text>
+
+  <rect class="node" x="80" y="378" width="180" height="44" rx="10"/>
+  <text class="name" x="170" y="400">plan-delivery</text>
+  <path class="edge" d="M170 422 V542 H258"/>
+  <text class="label" x="178" y="482">each issue</text>
+
+  <rect class="main" x="260" y="520" width="240" height="44" rx="10"/>
+  <text class="name" x="380" y="542">implement-task</text>
+
+  <path class="edge" d="M380 564 V638"/>
+  <text class="label" x="388" y="606">needs a real run</text>
+  <rect class="node" x="280" y="640" width="200" height="44" rx="10"/>
+  <text class="name" x="380" y="662">verify-change</text>
+  <path class="edge" d="M380 684 V758"/>
+
+  <path class="edge" d="M500 542 H600 V780 H482"/>
+  <text class="label" x="608" y="660">otherwise</text>
+
+  <rect class="node" x="280" y="760" width="200" height="44" rx="10"/>
+  <text class="name" x="380" y="782">review-change</text>
+  <path class="edge" d="M280 782 H230 V610 H300 V566"/>
+  <text class="label" x="222" y="700" text-anchor="end">blockers</text>
+
+  <path class="edge" d="M380 804 V866"/>
+  <text class="label" x="388" y="840">approved</text>
+  <rect class="main" x="260" y="868" width="240" height="44" rx="22"/>
+  <text class="name" x="380" y="890">committing-changes</text>
+</svg>
