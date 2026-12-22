@@ -5,6 +5,8 @@ description: Standards pass for Go code against the go-* skills: style, tests, e
 
 # Go review
 
+Check the repository's `## Go` settings and machine's `## IDE` choice at entry. If either is missing, ask the developer to run `setup-go-skills` before reviewing Go changes.
+
 One review pass over a Go diff against the project's written rules and the `go-*` skills. It reports findings and fixes nothing. It costs one model call, so run the gates first and spend judgment only on what a command cannot decide.
 
 Inside `review-change`, run only steps 3 to 5 on the diff and the gate output the standards reviewer produced, within that reviewer's context, and return blockers and suggestions without a verdict. Run every step only for a standalone Go review.

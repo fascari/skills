@@ -9,6 +9,8 @@ Commands decide pass or fail. A model verdict never replaces a build, a vet run,
 
 ## Run
 
+Check the repository's `## Go` settings and machine's `## IDE` choice before running gates. If either is missing, ask the developer to run `setup-go-skills` first. A saved IDE opt-out counts as configured.
+
 [go-gates](https://github.com/fascari/go-gates) below stands for `go run github.com/fascari/go-gates/cmd/go-gates@v0.1.1`, which needs Go and, the first time, network or a module cache. An installed `go-gates` of that version works the same. It reads the project's recorded checks, CI files and waivers itself, from the repo config that `setup-go-skills` wrote, and its first output line names the file it used. Pass no check flags. What the project's CI catches, these gates catch too, and the rules here come on top. The project wins only where it recorded a convention.
 
 ```bash
@@ -17,7 +19,7 @@ go-gates check --root <worktree at the PR head> --base origin/main --added-only 
 go-gates check --all --integration
 ```
 
-Run it from the module root or pass `--root`. Exit 0 means no gate failed, 1 that one did, and 2 a usage error such as an unknown `--base` ref, where no gate ran. Treat 2 as not checked, never as a pass. Through `go run`, every nonzero exit prints `exit status N` on stderr and exits 1, so read that line. When `go run` fails before the tool starts, for lack of network or cache, report every gate as not run with the error. When the first line says `config: none`, say so in the report and suggest the `setup-go-skills` skill. A CI check marked NOT RUN, or a WARN that a CI file changed after the config was recorded, goes in the report, and nothing is called done on a check that did not run.
+Run from the module root or pass `--root`. Exit 0 means no gate failed, 1 means a gate failed, and 2 means no gate ran due to a usage error. Through `go run`, read `exit status N` on stderr. If the tool cannot start, report each gate as not run. If it says `config: none`, stop and resolve setup before relying on the result. Report CI checks marked NOT RUN and warnings about changed CI files.
 
 | Gate | What it runs | Pass when |
 |---|---|---|

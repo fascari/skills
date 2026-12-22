@@ -6,9 +6,11 @@ disable-model-invocation: true
 
 # Set up the Go skills
 
-The `go-*` skills fire from their descriptions, but a description is a weak pointer for rules you want applied every time. This skill records what they need to know about the repository and points the agent at them. Explore, show what you found, confirm, then write.
+Record the settings the Go skills need. Inspect the repository, preview the settings and get confirmation before writing.
 
 ## Steps
+
+On first use, fill only missing sections. If only `## IDE` is missing, skip the repository survey. Change existing settings only when requested.
 
 1. **Explore.** Read what exists and assume nothing:
    - `go.mod`: the `go` version, so version-gated idioms stay valid (`go-modern`).
@@ -19,7 +21,7 @@ The `go-*` skills fire from their descriptions, but a description is a weak poin
 2. **Propose the repository config.** Show the Go version, the CI checks and sources, the mock strategy and the waivers. A step you cannot classify is listed as unknown and asked about, never guessed. A waiver names a style code (S7) or a linter (gochecknoglobals) and cites the repository file that documents the convention. A preference with no repository source is not a waiver: the `go-*` rule applies. Let the user edit before writing.
 3. **Ask about golangci-lint,** only when the project has no golangci config and `~/.config/agent-skills/golangci.yml` does not exist: "Do you have a golangci-lint config you prefer for repositories without one? Give a path or URL to import, or accept the kit's default, which `go-gates golangci-config` prints, as a copy to adjust." Write the copy to that fixed path, never into the repository. Prove it loads by running `golangci-lint run -c <file>` on a small module, since `golangci-lint config verify` accepts an unknown linter name, and refuse a file that fails.
 4. **Ask about the IDE,** only when `~/.config/agent-skills/user.md` has no `## IDE` section: "Do you use a JetBrains IDE with its MCP server enabled?" If yes, suggest `http://127.0.0.1:64342/stream`, JetBrains' default port, and let the user give theirs, shown under Settings, Tools, MCP Server. Check that it answers with an `initialize` JSON-RPC call over HTTP (curl). `go-gates` uses the IDE's MCP tools when the session has them, and falls back to JSON-RPC through `go-gates ide` when it doesn't, as happens when managed settings allow only listed MCP URLs and the server never loads. If no, record `JetBrains MCP: none`, so the question is not asked again and `go-gates` skips the IDE step.
-5. **Write.**
+5. **Write only confirmed changes.** For IDE-only setup, write only `## IDE`.
    - The `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`, keyed by the `origin` remote. Replace the section, keep the rest of the file.
    - The `## IDE` section of `~/.config/agent-skills/user.md`, when the user answered.
    - The pointer block below, in the global instruction file your agent loads in every session, once for every repository. Name that file when you propose it. Replace an existing `go-skills` block in place, never add a second one. Write nothing into the repository: it gets an `AGENTS.md` or `CLAUDE.md` only when the user asks.
@@ -35,7 +37,7 @@ Read `references/config-sections.md` for the shape of the `## Go` and `## IDE` s
 <!-- go-skills:start -->
 ## Go skills
 
-Before writing Go, read the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md` (owner and repo from the `origin` remote) for the Go version, the project's CI checks and its waivers. When it is missing, suggest the `setup-go-skills` skill and continue with the kit defaults.
+Before Go work, check the repository's `## Go` settings and machine's `## IDE` choice. If either is missing, ask the developer to run `setup-go-skills` before continuing. These settings carry across branches and sessions.
 
 - Writing or editing `.go` files: load `go-style`, `go-errors` when creating or handling errors, and `go-modern` for idioms.
 - Writing or editing `*_test.go`, fixtures or mocks: load `go-testing`.

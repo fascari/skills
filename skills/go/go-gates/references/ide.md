@@ -11,4 +11,4 @@ Reach the IDE in this order:
 go-gates ide --url <url from the config> --project <repo root> <changed files>
 ```
 
-It prints one PASS or FAIL line per file. Its exit 0 means every file is clean, 1 that a file has a problem, and 2 that the IDE could not be reached, answered with an HTTP error or a JSON-RPC error, or sent a body it could not read, which is a skip, never a pass. It reads JSON and event-stream answers alike. Report the step as skipped only without the config, when it says `JetBrains MCP: none`, or when neither MCP nor JSON-RPC reaches the IDE.
+It prints one PASS or FAIL line per file. Exit 0 means every file is clean, 1 means a file has a problem, and 2 means the inspection was incomplete. It reads JSON and event-stream answers alike. If the IDE choice is missing, ask for `setup-go-skills` first. Report the step as skipped when the settings say `JetBrains MCP: none`, the IDE has a different checkout open, or neither transport reaches it.

@@ -28,6 +28,7 @@ evals/                           graders, fixtures and a live runner
 - End each procedure with a checkable completion criterion.
 - Delete what a capable model already does by default and what a linter enforces. Put enforceable rules in `go-gates`.
 - Say each thing once and point to other skills by name.
+- A skill that needs saved settings must tell the agent to check them at task entry and ask for the relevant setup if missing, before starting dependent work. A saved opt-out counts as configured. Reuse settings across branches and sessions.
 - Plain prose: no emojis, no em dashes, no filler.
 - Provider-agnostic: no provider name, home directory or invocation syntax (`/name`, `$name`, `@name`). Name a skill in backticks. The installer picks the provider, and `lint-skills` enforces this.
 - A new skill that is not part of the default install goes in `OPT_IN` in `scripts/lib/skills.mjs`.

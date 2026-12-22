@@ -24,6 +24,15 @@ Invoke `which-skill` in the agent you use and describe what you want to do. It n
 
 ## Skills
 
+### First use
+
+Before starting a workflow, the agent checks the saved settings its skills depend on. If a required choice is missing, it asks you to run the appropriate setup and waits before starting the dependent work. You do not need to remember to run setup yourself.
+
+- Specs and delivery issues: `setup-tracker` records `## Tracker` once per repository.
+- Go implementation, checks and review: `setup-go-skills` records `## Go` once per repository and `## IDE` once per machine. Choosing no IDE is a saved choice.
+
+The same rule applies to other required settings. Reuse them across sessions and branches, and change them only when requested or when they no longer apply. Work that requires none of these settings can start immediately.
+
 ### You invoke
 
 | Skill | Use it when |
