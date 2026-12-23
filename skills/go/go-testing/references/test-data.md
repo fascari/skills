@@ -19,18 +19,18 @@ JSON longer than one line goes in a `testdata/` file read through `embed`, never
 
 Not in `testdata/`. The go tool ignores that directory, so Go code there never reaches `go vet` or the linter. Reserve `testdata/` for static assets read through `embed` or `os.ReadFile`.
 
-Put factories in a `_test.go` file of the package under test. When several packages need them, create a sibling helper package named `<pkg>test`, as `net/http/httptest` does in the standard library.
+Put the factories of an entity in the test file of that entity (`loan_test.go` holds `ActiveLoan`), where every test of the package sees them. A test file that holds only factories has no test, so `go-gates` rejects it. When several packages need them, create a sibling helper package named `<pkg>test`, as `net/http/httptest` does in the standard library.
 
 ## Layout
 
-Name each file after the entity it constructs, never by role (`inputs.go`, `expected.go`, `errors.go` are wrong).
+In a helper package, name each file after the entity it constructs, never by role (`inputs.go`, `expected.go`, `errors.go` are wrong).
 
 ```
 pkg/lending/
-├── lending.go
-├── lending_test.go
-├── loanfixtures_test.go     all Loan factories
-├── memberfixtures_test.go   all Member factories
+├── loan.go
+├── loan_test.go              tests of Loan and the Loan factories
+├── member.go
+├── member_test.go            tests of Member and the Member factories
 └── testdata/
     └── receipt.pdf           static assets only
 ```

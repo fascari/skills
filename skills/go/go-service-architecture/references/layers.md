@@ -26,7 +26,7 @@ Domain types are the shared language. Each layer keeps its own representation co
 Handler (DTO <-> domain) -> UseCase (domain) -> Repository (domain <-> model)
 ```
 
-- **Domain** (`domain/`): pure business types with no `json`, `gorm` or other framework tags. Typed constants over magic strings. Business rules and validation live here. Errors live in `errors.go` at the domain root.
+- **Domain** (`domain/`): pure business types with no `json`, `gorm` or other framework tags. Typed constants over magic strings. Business rules and validation live here. Errors live in `domain/errors.go`.
 - **Model** (`repository/`): storage-tagged structs, internal to the repository. The repository accepts domain types, converts inside, and returns domain types through a `ToDomain()` method.
 - **DTO** (`handler/{operation}/`): request and response structs with `json` tags, internal to the handler.
 

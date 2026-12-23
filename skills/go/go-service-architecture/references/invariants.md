@@ -77,4 +77,4 @@ Prefer the cheapest tier that proves the behavior. Unit tests dominate, while in
 - **Unit:** pure and fast, generated mocks for collaborators, factories in `_test.go` or a `<pkg>test` sibling, whole-object assertions, no I/O.
 - **Handler:** a real use case with mocked collaborators through a reusable handler test suite, asserting the whole JSON against an embedded golden file.
 - **External HTTP:** a local `httptest.Server` upstream stub that records requests and serves per-route golden bodies.
-- **Integration and e2e:** a generic harness drives the assembled router against the upstream stub, with a real database and YAML fixtures when persistence is in scope. One package per HTTP operation, every file tagged `//go:build integration`.
+- **Integration and e2e:** a generic harness drives the assembled router against the upstream stub, with a real database and YAML fixtures when persistence is in scope. One package per HTTP operation. Files carry `//go:build integration` when they reach a real database, and no tag when every upstream is a local `httptest` server.

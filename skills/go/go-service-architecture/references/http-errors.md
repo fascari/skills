@@ -4,10 +4,10 @@ Applies when a service maps domain errors to HTTP responses. The kit packages na
 
 ## Domain error codes
 
-Define code constants in `errors.go` at the domain root and create coded errors through the kit:
+Define code constants in `domain/errors.go` and create coded errors through the kit:
 
 ```go
-// internal/app/loan/errors.go
+// internal/app/loan/domain/errors.go
 package domain
 
 const (
@@ -38,7 +38,7 @@ Every domain has exactly one map from error code to HTTP status, rendered throug
 var ErrorMapping = httperror.Mapping{
     domain.ErrCodeLoanNotFound:            http.StatusNotFound,
     domain.ErrCodeBusinessValidation:      http.StatusUnprocessableEntity,
-    domain.ErrCodeInvalidStatusTransition: http.StatusUnprocessableEntity,
+    domain.ErrCodeInvalidStatusTransition: http.StatusConflict,
 }
 ```
 
@@ -80,7 +80,7 @@ Every error produces the same body:
 
 ## Adding a domain error
 
-1. Add the code constant to `internal/app/{domain}/errors.go`.
+1. Add the code constant to `internal/app/{domain}/domain/errors.go`.
 2. Raise it with `apperror.New(code, message)` where the failure occurs.
 3. Add the mapping entry to the domain's single `ErrorMapping`.
 4. Nothing else changes: handlers already pass the mapping to `Render`.

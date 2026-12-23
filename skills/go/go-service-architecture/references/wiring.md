@@ -9,7 +9,7 @@ cmd/{entrypoint}/
 ├── main.go            references bootstrap.* and modules.* only
 └── modules/
     ├── {domain}.go    one file per business domain
-    └── types.go       shared parameter types such as RouterParams
+    └── routerparams.go    the RouterParams struct
 
 internal/bootstrap/
 ├── config.go          fx.Module("config", ...)

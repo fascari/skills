@@ -1,89 +1,105 @@
 ---
 name: go-style
-description: Go style and idioms for writing or editing Go code. Load for naming, receivers, control flow, interfaces, value vs pointer semantics, function signatures, struct literals, options and comments in .go files.
+description: House preferences for Go code, each with a bad and a good example. Load when writing, editing or reviewing any .go file, for naming, comments, errors, logs, files, dependencies, tests and API contracts.
 ---
 
 # Go style
 
-Baseline: the Google and Uber Go style guides (see Sources), Google first on conflict. This skill holds the project emphasis points and the judgment calls a linter cannot make.
+`go-gates` fails what a command can decide. This page holds what it cannot, and a review blocks on each numbered preference.
 
-## Naming
+1. **A name that reads as a query changes nothing.** A command may return what it produced.
 
-- File names carry no underscores except `_test.go`. Generated files follow their generator.
-- Package names are one lowercase word that says what the package provides. Name the capability (`clock`, `money`), not a bucket (`utils`, `helpers`, `common`, `model`).
-- Do not repeat the package in a symbol: `widget.New()`, not `widget.NewWidget()`.
-- Receivers are 1 to 2 letters, an abbreviation of the type, identical across all methods.
-- Name length scales with the distance between declaration and use. Unexported helpers read as one word or a short phrase, so `isLoanEligibleForExtension` becomes `isExtendable`, because scope and the signature carry the precision. Exported symbols far from their callers may be longer.
-- No `Get` or `Set` prefix: `Name()`, not `GetName()`. Use `Compute` or `Fetch` when the call is expensive or remote.
-- Variables carry no type or role qualifier: `users`, not `userSlice`, and `err`, not `fetchErr`, unless two errors share a scope. Constants carry no `k` prefix.
-- Imports form three groups, standard library, third-party, then this module. Alias an import only when its package name differs from its path.
+   ```go
+   func (s Store) NextNumber(ctx context.Context) (int, error)    // bad: inserts a row
+   func (s Store) ReserveNumber(ctx context.Context) (int, error) // good
+   ```
 
-## Control flow
+2. **A comment says what the code cannot, and is true.** Four kinds stay: intent, consequence, foreign code and contract. Read `references/comments.md` before writing or keeping one.
 
-Return early and write no `else`. When a condition has several clauses or encodes a business decision, name it with an explanatory boolean, or a method on the domain type when the rule belongs there.
+   ```go
+   // FindByID finds a loan by ID.                          (bad: restates the name)
+   // Staff members skip the loan limit, per lending policy. (good: intent)
+   ```
 
-```go
-isRenewable := loan.Status == domain.StatusActive &&
-    loan.DueAt.After(now) &&
-    !loan.Cancelled
-if isRenewable {
-    return loan.Renew(now)
-}
+3. **Read `go doc` before the first use of an external symbol, and meet each precondition it states.** Read `references/api-contracts.md` for how.
 
-if loan.IsRenewable(now) {
-    return loan.Renew(now)
-}
-```
+   ```go
+   resp, err := client.Do(req) // bad when nothing closes resp.Body, which the doc asks of the caller
+   ```
 
-Make the general path cover edge cases. If you write `if len(x) == 0` or `if isFirst` only to skip the algorithm, first check whether the algorithm already handles it.
+4. **An error names the operation and its input,** a sentinel of your own included. A kit or infrastructure package returns the cause as it is, because only its caller knows the operation.
 
-## Interfaces
+   ```go
+   return Loan{}, ErrMemberBlocked                                          // bad in a domain
+   return Loan{}, fmt.Errorf("lending to member %s: %w", id, ErrMemberBlocked) // good
+   ```
 
-- Define an interface where it is used, small and focused, one method when the consumer needs one. Accept interfaces, return structs.
-- Pass an interface by value, not a pointer.
-- Add `var _ Interface = (*Impl)(nil)` when nothing else forces the compiler to check the implementation.
-- Keep embedded types out of public structs. Embedding leaks the embedded type's methods into your API. Wrap it in an unexported field and expose the surface on purpose.
-- Call only methods of your receiver, its fields, your arguments and objects you created. A chain `a.B().C()` couples the caller to distant structure, so ask the direct dependency instead.
+5. **Not found, unreadable and undecodable are three answers.** The callee returns each one, and a caller that carries on matches the one it accepts.
 
-## Values and mutation
+   ```go
+   if err != nil { // bad: a corrupt record looks absent
+       return defaultFee, nil
+   }
+   if errors.Is(err, ErrNotFound) { // good: only absence has a default
+       return defaultFee, nil
+   }
+   ```
 
-- Use value receivers. Use a pointer only when the struct holds a mutex or is mutated by design, when it exceeds about 64 bytes and is copied often, or when `nil` carries meaning.
-- Return a new value instead of mutating: `func (c Config) WithTimeout(t time.Duration) Config`.
-- Copy a slice or map when you store one passed in and when you return an internal one, unless exposing a mutable view is the point.
-- Return `nil` for "no results". Distinguish `null` from `[]` only where an external JSON contract requires it.
-- Prefer pure functions. A package-level variable that is set once at startup is fine, but one that is mutated at runtime is shared state, so inject the dependency.
-- Wire state in an explicit constructor instead of `init()`. An `init` you cannot avoid is deterministic and does no I/O.
+6. **A log at the boundary lets a person diagnose, and holds no secret.**
 
-## Functions
+   ```go
+   logger.Error("reserve book", "reason", "storage")                 // bad: the cause is lost
+   logger.Error("reserve book", "book", id, "status", code, "error", err) // good
+   ```
 
-- A function either changes state or returns a value. One exception: `Create` may return the entity so the caller gets store-assigned ids and timestamps. Say so in a doc comment.
-- Keep a function to one responsibility. Inline logic that is clear and not reused. Extract when it is complex or reused. Skip helpers under 5 lines that add indirection.
-- Replace a flag argument with two functions. Give any literal at a call site that the reader cannot decode a name: a struct field, or an inline comment.
-- A function takes at most 3 parameters. Beyond that, use an options struct with named fields.
-- When a constructor has optional parameters that will keep growing, use functional options (`NewClient(addr, WithTimeout(5*time.Second))`). Use a plain options struct when the fields are required or rarely change.
+7. **One role per file, and a type sits with its constructor and methods.** A type that serves several roles is several types.
 
-## Struct literals and ranges
+   ```
+   bad:  loan/loan.go holds Loan, the SQL store and the catalog client
+   good: loan/loan.go, loan/store.go, and the client in its own package, catalog/client.go
+   ```
 
-- Name every field and put each on its own line. A one-field literal may stay on one line.
-- Never collapse a function or closure body onto its signature line, even for one return or one `t.Cleanup`.
-- Range over a named variable, never a call or iterator chain such as `slices.Sorted(maps.Keys(m))`. Assign the result first so the loop header only names what it walks.
+8. **`main` only boots:** read config, call an importable composition function, serve.
 
-## APIs you call
+   ```go
+   mux.HandleFunc("POST /loans", checkout) // bad in main: no test can assemble it
+   handler := server.New(cfg, logger)      // good
+   ```
 
-Run `go doc` on each standard library or dependency symbol before its first use in the package and meet every precondition it states at the call site. The doc outranks a skill idiom.
+9. **Dependencies point inward, and a domain never imports another,** not even for one type or error. It declares the interface it needs, and the composition root connects them.
 
-## Comments
+   ```go
+   import "example.com/app/internal/member"                                // bad, in package loan
+   type Members interface { CanBorrow(ctx context.Context, id string) (bool, error) } // good
+   ```
 
-Default to none. Read `references/comments.md` before writing or keeping any comment, doc comment or package comment.
+10. **Each test fails against a plausible wrong implementation.** If a stub that returns the expected value passes, delete the test.
 
-## References
+11. **The critical path is tested, including what is left behind when the second of two writes fails.**
 
-- Read `references/api-contracts.md` before using a new external symbol.
-- Read `references/declarations.md` when grouping `type`, `const` and `var` declarations or defining enums.
-- Other topics live in `go-concurrency`, `go-errors`, `go-design` and `go-modern`.
+12. **Compare the whole value,** returned or stored. Read a stored row back and compare it, since a count, one column or a map of ids to statuses misses a wrong write.
 
-Done when every rule above that applies to the change is satisfied, each new external API meets its preconditions and the project's lint is clean.
+    ```go
+    require.Equal(t, "BOOK001", got[0].BookID)               // bad: misses every other field
+    require.Equal(t, []Loan{ActiveLoan()}, got)              // good
+    ```
 
-Enforced by go-gates: predeclared identifiers, receiver and initialism naming, sentinel prefixes, `errors.Is` over `==`, comma-ok assertions, import groups, `init()`, mutable globals, `any`, one-line bodies and literals.
+13. **Extract only what hides something.** The new interface is simpler than its body, as `codebase-design` explains.
+
+    ```go
+    func save(l Loan) error { // bad: a second name for one call
+        return db.Create(l)
+    }
+    ```
+
+## Rules with no check yet
+
+- Receivers take 1 or 2 letters. A symbol does not repeat its package (`widget.New`), and a variable does not carry its type (`users`, not `userSlice`).
+- Range over a named variable, never over a call.
+- Name a literal the reader cannot decode at the call site, with a constant or a struct field.
+- A function returns a concrete type. An exported struct embeds nothing.
+- A numeric enum starts at one, or keeps zero for unknown.
+
+Done when each preference was checked over the whole change and `go-gates` passes.
 
 Sources: the [Google Go Style Guide](https://google.github.io/styleguide/go/), the [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md) (Apache-2.0) and *A Philosophy of Software Design* by John Ousterhout.

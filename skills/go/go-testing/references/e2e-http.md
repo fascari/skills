@@ -22,7 +22,7 @@ internal/lending/test/
 
 Keep one generic, dependency-free harness per repository, built on `net/http/httptest`: an upstream stub server, an API server, `GET` and `POST` helpers returning `Response{Status, Body}`, and `RequireJSON(status, golden, response)`. The harness absorbs the boilerplate. Add no HTTP-assertion library such as `httpexpect`.
 
-When the service has real infrastructure behind it, tag every file `//go:build integration`. When it can run in-process (an `httptest` fake per upstream, an in-memory fake for a cache, the real router chain), the suite needs no tag and no Docker.
+When the service runs against a real database or another real system, tag every file `//go:build integration`. When it runs in-process, with a local `httptest` server per upstream, the suite needs no tag and no Docker.
 
 ```go
 func (s *CheckoutSuite) TestCheckout_ShouldReturnLoan() {

@@ -33,9 +33,9 @@ func (s *RepositorySuite) SetupSuite() {
 }
 
 func (s *RepositorySuite) TestFindByID_ShouldReturnLoanWhenExists() {
-    got, err := s.repo.FindByID(s.T().Context(), testdata.LoanID)
+    got, err := s.repo.FindByID(s.T().Context(), loantest.LoanID)
     s.Require().NoError(err)
-    s.Require().Equal(testdata.ActiveLoan(), got)
+    s.Require().Equal(loantest.ActiveLoan(), got)
 }
 ```
 
