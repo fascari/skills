@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Implement task
 
-Check setup before starting: ask for `setup-tracker` if a spec or issue destination is missing, or `setup-go-skills` if `## Go` or `## IDE` is missing for Go work. Wait for setup before continuing.
+Check setup before starting: ask for `setup-tracker` if a spec or issue destination is missing, or `setup-go-skills` for Go work if `## Go` is missing from the repository config or `## IDE` in `~/.config/agent-skills/user.md`. Wait for setup before continuing.
 
 1. **Read.** Read the task, its acceptance criteria and test points, the repo instructions, and the code and tests around the entry point. Load a saved spec or issue from the named location or the `## Tracker` destination, follow an issue's `Spec:` line, check that the state it describes still holds and set its `Status:` to `in-progress`. If the issue belongs to another repository, stop and give the command to run there. Ask only when an open decision changes the outcome or scope.
 2. **Branch.** Unless the `## Branch` section of `~/.config/agent-skills/repos/<owner>-<repo>.md` says `Default branch work: allowed`, read `references/branch.md` and be on this task's branch before the first edit.

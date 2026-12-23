@@ -9,7 +9,7 @@ Commands decide pass or fail. A model verdict never replaces a build, a vet run,
 
 ## Run
 
-Check the repository's `## Go` settings and machine's `## IDE` choice before running gates. If either is missing, ask the developer to run `setup-go-skills` first. A saved IDE opt-out counts as configured.
+Check the repository's `## Go` settings and machine's `## IDE` in `~/.config/agent-skills/user.md` before running gates. If either is missing, ask the developer to run `setup-go-skills` first. A saved IDE opt-out counts as configured.
 
 [go-gates](https://github.com/fascari/go-gates) below stands for the installed `go-gates` or, when it is not on `PATH`, for `go run github.com/fascari/go-gates/cmd/go-gates@latest`, which needs Go and network. It reads the project's recorded checks, CI files and waivers itself, from the repo config that `setup-go-skills` wrote, and its first output line names the file it used. Pass no check flags. What the project's CI catches, these gates catch too, and the rules here come on top. The project wins only where it recorded a convention.
 

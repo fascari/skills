@@ -5,7 +5,7 @@ description: Standards pass for Go code against the go-* skills: structure, erro
 
 # Go review
 
-Check the repository's `## Go` settings and machine's `## IDE` choice at entry. If either is missing, ask the developer to run `setup-go-skills` before reviewing Go changes.
+Check the repository's `## Go` settings and machine's `## IDE` in `~/.config/agent-skills/user.md` at entry. If either is missing, ask the developer to run `setup-go-skills` before reviewing Go changes.
 
 Review a Go diff against the project's written rules and the `go-*` skills. Report findings and fix nothing. A command already decided what a command can, so spend judgment on the rest, structure first.
 
