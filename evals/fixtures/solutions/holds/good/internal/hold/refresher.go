@@ -34,8 +34,6 @@ func NewRefresher(store Store, catalog Catalog, now func() time.Time) Refresher 
 	}
 }
 
-// Refresh reports each hold that failed in Failures. On cancellation it returns
-// an error along with what was done until then.
 func (r Refresher) Refresh(ctx context.Context) (Refreshed, error) {
 	waiting, err := r.store.ListWaiting(ctx)
 	if err != nil {

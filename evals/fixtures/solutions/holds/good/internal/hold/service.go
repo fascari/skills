@@ -7,7 +7,6 @@ import (
 	"time"
 )
 
-// Members answers ErrMemberNotFound for an unknown member.
 type Members interface {
 	CanBorrow(ctx context.Context, id string) (bool, error)
 }
@@ -62,7 +61,6 @@ func (s Service) Place(ctx context.Context, memberID, isbn string) (Hold, error)
 	return h, nil
 }
 
-// ListByMember returns the oldest hold first, and includes blocked members.
 func (s Service) ListByMember(ctx context.Context, memberID string) ([]Hold, error) {
 	if _, err := s.members.CanBorrow(ctx, memberID); err != nil {
 		return nil, fmt.Errorf("listing holds of member %q: %w", memberID, err)

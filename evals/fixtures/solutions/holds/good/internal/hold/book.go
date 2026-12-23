@@ -8,8 +8,6 @@ type Book struct {
 	Copies        int
 }
 
-// Catalog answers ErrBookNotFound for an unknown book and
-// ErrCatalogUnavailable for every other failure.
 type Catalog interface {
 	FindBook(ctx context.Context, isbn string) (Book, error)
 }

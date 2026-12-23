@@ -45,8 +45,6 @@ func (s Store) Create(ctx context.Context, h Hold) error {
 	return nil
 }
 
-// MarkReady reports false when the hold was no longer waiting, such as when
-// another refresh got to it first, and then changes nothing.
 func (s Store) MarkReady(ctx context.Context, id string, at time.Time) (bool, error) {
 	var changed bool
 	err := s.inTx(ctx, func(tx *sql.Tx) error {
@@ -74,7 +72,6 @@ func (s Store) MarkReady(ctx context.Context, id string, at time.Time) (bool, er
 	return changed, nil
 }
 
-// ListByMember returns the oldest hold first.
 func (s Store) ListByMember(ctx context.Context, memberID string) ([]Hold, error) {
 	// Timestamps are in seconds, so rowid orders the holds of the same second.
 	holds, err := s.list(ctx, selectHolds+"WHERE member_id = ? ORDER BY created_at, rowid", memberID)

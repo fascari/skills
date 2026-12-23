@@ -29,8 +29,6 @@ func New(baseURL, key string) Client {
 	}
 }
 
-// FindBook returns ErrNotFound only when the catalog says the book is unknown.
-// Any other error means the catalog failed or its answer cannot be used.
 func (c Client) FindBook(ctx context.Context, isbn string) (Book, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/books/"+url.PathEscape(isbn), http.NoBody)
 	if err != nil {

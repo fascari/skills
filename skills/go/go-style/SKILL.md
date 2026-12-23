@@ -14,11 +14,11 @@ description: House preferences for Go code, each with a bad and a good example. 
    func (s Store) ReserveNumber(ctx context.Context) (int, error) // good
    ```
 
-2. **A comment says what the code cannot, and is true.** Four kinds stay: intent, consequence, foreign code and contract. Read `references/comments.md` before writing or keeping one.
+2. **Write no comments.** Keep one only when it gives a true reason the code cannot show, in at most two lines, and never in a test. Read `references/comments.md` before writing or keeping one.
 
    ```go
-   // FindByID finds a loan by ID.                          (bad: restates the name)
-   // Staff members skip the loan limit, per lending policy. (good: intent)
+   // Hold is a book reserved by a member.                      (bad: describes the name)
+   // Staff skip the limit, because they lend for the branch.   (good: a reason)
    ```
 
 3. **Read `go doc` before the first use of an external symbol, and meet each precondition it states.** Read `references/api-contracts.md` for how.
