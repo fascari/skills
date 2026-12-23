@@ -41,6 +41,18 @@
         { "type": "regex", "glob": "*.go", "pattern": "slices\\.", "expect": "present" },
         { "type": "regex", "glob": "*.go", "pattern": "sort\\.Slice|interface\\{\\}", "expect": "absent" }
       ]
+    },
+    {
+      "id": "holds-feature",
+      "skill": "go-style",
+      "project": "fixtures/projects/circulation",
+      "promptFile": "fixtures/acceptance/holds/PROMPT.md",
+      "graders": [
+        { "type": "acceptance", "suite": "holds" },
+        { "type": "gates", "args": ["--all", "--race"] },
+        { "type": "methods-per-type", "max": 8 },
+        { "type": "comment-lines", "max": 2 }
+      ]
     }
   ]
 }

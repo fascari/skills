@@ -65,6 +65,7 @@ if (!values['agent-cmd'] && !values['dry-run']) {
 
 const conditions = values.condition === 'both' ? ['without', 'with'] : [values.condition];
 const quote = (text) => `'${text.replace(/'/g, `'\\''`)}'`;
+const promptOf = (scenario) => (scenario.promptFile ? readFileSync(join(ROOT, 'evals', scenario.promptFile), 'utf8') : scenario.prompt);
 const summary = [];
 
 for (const scenario of scenarios) {
@@ -76,7 +77,7 @@ for (const scenario of scenarios) {
         continue;
       }
       const work = mkdtempSync(join(tmpdir(), `eval-${scenario.id}-`));
-      cpSync(join(ROOT, 'evals', config.project), work, { recursive: true });
+      cpSync(join(ROOT, 'evals', scenario.project ?? config.project), work, { recursive: true });
       // A clean git baseline: some agent CLIs refuse to run outside a repository,
       // and a baseline commit makes the agent's changes easy to diff.
       const git = (...args) => execFileSync('git', ['-c', 'user.name=eval', '-c', 'user.email=eval@example.com', ...args], { cwd: work });
@@ -91,7 +92,7 @@ for (const scenario of scenarios) {
         cpSync(join(ROOT, 'evals', 'fixtures', 'setup', 'AGENTS.md'), join(work, 'AGENTS.md'));
       }
       const started = Date.now();
-      const cmd = values['agent-cmd'].replace('{prompt}', quote(scenario.prompt));
+      const cmd = values['agent-cmd'].replace('{prompt}', quote(promptOf(scenario)));
       const agent = spawnSync('sh', ['-c', cmd], { cwd: work, encoding: 'utf8', timeout: 20 * 60 * 1000 });
       const seconds = Math.round((Date.now() - started) / 1000);
       const results = grade(work, scenario.graders);

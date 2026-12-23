@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS members (
+    id      TEXT PRIMARY KEY,
+    name    TEXT NOT NULL,
+    blocked INTEGER NOT NULL DEFAULT 0
+);

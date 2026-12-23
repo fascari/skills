@@ -8,13 +8,17 @@ Evals answer one question: does installing these skills make an agent produce be
 |---|---|
 | `scenarios.json` | Prompts with the skill each one exercises and its deterministic graders |
 | `fixtures/projects/lending/` | A small Go module the agent works on |
+| `fixtures/projects/circulation/` | A small HTTP service with SQLite, for a whole feature that touches several packages |
+| `fixtures/acceptance/` | A feature request and the tests the agent never sees |
 | `fixtures/solutions/` | A good and a bad reference solution, used to prove the graders discriminate |
-| `grade.mjs` | The graders: `gates` (runs `go-gates check`), `file-exists`, `regex` |
+| `grade.mjs` | The graders: `gates` (runs `go-gates check`), `acceptance`, `methods-per-type`, `comment-lines`, `file-exists`, `regex` |
 | `run.mjs` | Live runner that drives your agent command with and without the skills |
 
 ## Graders
 
-- **gates** runs the `go-gates` check on the result: format, vet, lint, style rules and tests. It needs Go and network or a module cache, because it runs go-gates through `go run`, at the version written in the `go-gates` skill.
+- **gates** runs the `go-gates` check on the result: format, vet, lint, style rules and tests. It needs Go and network or a module cache, because it runs go-gates through `go run`, at the latest tag or at the one in `GO_GATES_VERSION`.
+- **acceptance** runs hidden tests of a suite in `fixtures/acceptance/` on a copy of the result.
+- **methods-per-type** and **comment-lines** fail a type with too many methods and a comment with too many lines.
 - **file-exists** checks that a file was created in the expected place.
 - **regex** requires or forbids a pattern in matching files (for example `%w` must appear, `log.` must not).
 

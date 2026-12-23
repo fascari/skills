@@ -11,7 +11,7 @@ Commands decide pass or fail. A model verdict never replaces a build, a vet run,
 
 Check the repository's `## Go` settings and machine's `## IDE` choice before running gates. If either is missing, ask the developer to run `setup-go-skills` first. A saved IDE opt-out counts as configured.
 
-[go-gates](https://github.com/fascari/go-gates) below stands for `go run github.com/fascari/go-gates/cmd/go-gates@v0.1.1`, which needs Go and, the first time, network or a module cache. An installed `go-gates` of that version works the same. It reads the project's recorded checks, CI files and waivers itself, from the repo config that `setup-go-skills` wrote, and its first output line names the file it used. Pass no check flags. What the project's CI catches, these gates catch too, and the rules here come on top. The project wins only where it recorded a convention.
+[go-gates](https://github.com/fascari/go-gates) below stands for the installed `go-gates` or, when it is not on `PATH`, for `go run github.com/fascari/go-gates/cmd/go-gates@latest`, which needs Go and network. It reads the project's recorded checks, CI files and waivers itself, from the repo config that `setup-go-skills` wrote, and its first output line names the file it used. Pass no check flags. What the project's CI catches, these gates catch too, and the rules here come on top. The project wins only where it recorded a convention.
 
 ```bash
 go-gates check --base main --race
@@ -27,7 +27,7 @@ Run from the module root or pass `--root`. Exit 0 means no gate failed, 1 means 
 | vet | `go vet` on changed packages | exit 0 |
 | project checks | each CI check the config lists that runs here. CI-only ones print NOT RUN | exit 0 for each |
 | golangci-lint | the project's golangci config, else the user's `~/.config/agent-skills/golangci.yml`, else the kit's default, never golangci's bare defaults. The output names which. Only findings on added or edited lines unless `--all` | exit 0 |
-| style rules | the table below | no HARD finding |
+| style rules | the codes that `go-gates rules` prints | no HARD finding |
 | tests | `go test -count=1` on changed packages, `-race` and `-tags integration` on request | exit 0 |
 
 A waiver turns only the listed style code or linter, or `golangci-lint` for the whole gate, into a warning. Everything else that fails is a failure, including rules the project never addressed. Waive only what the config records. Never waive on your own judgment during a task.
@@ -38,23 +38,7 @@ When the `## IDE` section of `~/.config/agent-skills/user.md` names a JetBrains 
 
 ## Style rules
 
-`HARD` findings fail the gate and `WARN` findings are advisory, so read each one. Every finding prints in full.
-
-| Code | Level | Finds |
-|---|---|---|
-| S1 | HARD | a file name with an underscore, other than `_test.go` and platform suffixes |
-| S2 | HARD | `export_test.go` or `_internal_test.go` |
-| S3 | HARD | testify `assert.` calls in tests |
-| S6 | HARD | single-line table rows |
-| S7 | HARD, WARN | hand-written fake, stub or mock structs. HARD when the project configures mockery or mockgen |
-| S8 | HARD | `os.Exit` or `log.Fatal` outside package main |
-| S13 | HARD | a function or closure body on its signature line |
-| S15 | HARD | `append(append(...))` on Go 1.22 or later |
-| S17 | HARD | a literal with several fields on one line |
-| S5 | WARN | `time.Now` in a test |
-| S9, S10 | WARN | ticket ids in test names, bare integer keys |
-| S11 | WARN | package doc comments |
-| S18 | WARN | a goroutine (`go func`, `wg.Go`, `g.Go`) outside package main with no `recover()` in its body or in a same-package function it calls |
+`HARD` findings fail the gate and `WARN` findings are advisory, so read each one. Every finding prints in full with its fix. Run `go-gates rules` for the list of codes, before writing code in a project that runs these gates for the first time or when a finding is unclear.
 
 ## Lint configuration
 
@@ -66,7 +50,7 @@ State the result of each gate, quote the first failing lines, and say which gate
 
 ## Repair loop
 
-Repair only on a branch that is not the default branch (see `implement-task` step 1), and on the default branch stop and say so. Fix the failure, rerun the same gate, then the rest. The exception is a golangci finding under a user or kit config, which the project's CI does not enforce: keep working, then list each such finding at the end and let the user decide whether to apply it. Never fix or waive one on your own. A gate that still fails after two repairs goes to the user with its output, not into a third attempt.
+Repair only on a branch that is not the default branch (see `implement-task` step 2), and on the default branch stop and say so. Fix the failure, rerun the same gate, then the rest. The exception is a golangci finding under a user or kit config, which the project's CI does not enforce: keep working, then list each such finding at the end and let the user decide whether to apply it. Never fix or waive one on your own. A gate that still fails after two repairs goes to the user with its output, not into a third attempt.
 
 A check that matched no files proves nothing. If a check targets paths the project does not have, report that instead of PASS.
 

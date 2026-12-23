@@ -11,9 +11,9 @@ const EVALS = join(ROOT, 'evals');
 const config = JSON.parse(readFileSync(join(EVALS, 'scenarios.json'), 'utf8'));
 const hasGoGates = spawnSync('go', [...GO_GATES, 'version']).status === 0;
 
-function workdir(solution) {
+function workdir(solution, project = config.project) {
   const dir = mkdtempSync(join(tmpdir(), 'fs-eval-'));
-  cpSync(join(EVALS, config.project), dir, { recursive: true });
+  cpSync(join(EVALS, project), dir, { recursive: true });
   if (solution) cpSync(join(EVALS, 'fixtures', 'solutions', solution), dir, { recursive: true });
   return dir;
 }
@@ -24,7 +24,8 @@ describe('scenarios', () => {
     for (const s of config.scenarios) {
       assert.ok(!ids.has(s.id), `duplicate scenario ${s.id}`);
       ids.add(s.id);
-      assert.ok(s.prompt.length > 20);
+      const prompt = s.promptFile ? readFileSync(join(EVALS, s.promptFile), 'utf8') : s.prompt;
+      assert.ok(prompt.length > 20);
       assert.ok(s.graders.length > 0);
     }
   });
@@ -66,19 +67,41 @@ describe('graders discriminate on the testing-table scenario', { skip: !hasGoGat
   });
 });
 
+describe('graders discriminate on the holds-feature scenario', { skip: !hasGoGates }, () => {
+  const scenario = config.scenarios.find((s) => s.id === 'holds-feature');
+
+  it('pass a complete solution', () => {
+    const dir = workdir('holds/good', scenario.project);
+    try {
+      const failed = grade(dir, scenario.graders).filter((r) => !r.pass);
+      assert.deepEqual(failed, [], JSON.stringify(failed, null, 2));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fail a type with too many methods, a long comment and missing behavior', () => {
+    const dir = workdir('holds/bad', scenario.project);
+    try {
+      const failed = grade(dir, scenario.graders).filter((r) => !r.pass).map((r) => r.grader);
+      for (const grader of ['acceptance', 'methods-per-type', 'comment-lines']) {
+        assert.ok(failed.includes(grader), `${grader} must fail`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('go-gates version', () => {
-  it('is written in the go-gates skill only', () => {
-    const pinned = [join(ROOT, 'skills'), EVALS]
+  it('is pinned nowhere', () => {
+    const pinned = ['skills', 'evals', 'src', 'hooks', 'docs']
+      .map((dir) => join(ROOT, dir))
       .flatMap((dir) => listFiles(dir))
       .filter((file) => !file.includes(`${join(EVALS, 'results')}`))
       .filter((file) => /go-gates@v\d/.test(readFileSync(file, 'utf8')))
       .map((file) => relative(ROOT, file));
-    assert.deepEqual(pinned, [join('skills', 'go', 'go-gates', 'SKILL.md')]);
-  });
-
-  it('is the one the grader runs', () => {
-    const skill = readFileSync(join(ROOT, 'skills', 'go', 'go-gates', 'SKILL.md'), 'utf8');
-    assert.ok(skill.includes(GO_GATES[1]), `${GO_GATES[1]} is not in the go-gates skill`);
+    assert.deepEqual(pinned, []);
   });
 });
 
