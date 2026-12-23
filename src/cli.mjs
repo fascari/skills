@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { HOOK_PROVIDERS, applyHook } from './hooks.mjs';
+import { HOOK_PROVIDERS, applyHook, missingTools } from './hooks.mjs';
 import { PROVIDERS, PROVIDER_NAMES, detectProviders } from './providers.mjs';
 import {
   applyInstall,
@@ -180,6 +180,9 @@ function hook({ action, providers, scope, values, ctx, io, show }) {
   if (providers.length === 0) return fail(io, `no provider selected. Pass --provider ${HOOK_PROVIDERS.join('|')}`);
   try {
     printHooks(io, applyHook({ action, providers, scope, dryRun: Boolean(values['dry-run']) }, ctx), show);
+    if (action === 'add') {
+      for (const { tool, install } of missingTools()) io.out(`warning: ${tool} was not found, and the hook needs it. Install it: ${install}`);
+    }
     return 0;
   } catch (error) {
     return fail(io, error.message);

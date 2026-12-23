@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -85,10 +86,67 @@ describe('hook in a settings file', () => {
   });
 });
 
+describe('hook command', () => {
+  const runWith = (path) => spawnSync('/bin/sh', ['-c', hookCommand()], { env: { HOME: home, PATH: path }, encoding: 'utf8' });
+
+  function fakeGo(dir, answer) {
+    write(join(dir, 'go'), `#!/bin/sh\necho ${answer}\n`);
+    chmodSync(join(dir, 'go'), 0o755);
+    return dir;
+  }
+
+  it('finds go in a version manager when PATH lacks it, and prefers the one on PATH', () => {
+    fakeGo(join(home, '.local', 'share', 'mise', 'shims'), 'shim');
+    assert.equal(runWith('').stdout.trim(), 'shim');
+    assert.equal(runWith(fakeGo(join(home, 'mine'), 'mine')).stdout.trim(), 'mine');
+  });
+
+  it('says nothing was verified when there is no go at all', (t) => {
+    const { stdout, status } = runWith('');
+    if (!stdout.includes('systemMessage')) return t.skip('this machine has go in a system directory');
+    assert.equal(status, 0);
+    assert.match(JSON.parse(stdout).systemMessage, /verified nothing, because go was not found/);
+  });
+});
+
+describe('hook that an earlier version installed', () => {
+  it('is updated to the current command in both providers', async () => {
+    const old = 'go run github.com/fascari/go-gates/cmd/go-gates@latest hook';
+    write(settingsFile(), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: old }] }] } }));
+    write(pluginFile(), `const COMMAND = ${JSON.stringify(old.split(' '))};\n`);
+    const { out } = await cli('update', '--provider', 'claude,opencode');
+    assert.match(out, /hook claude +updated/);
+    assert.match(out, /hook opencode +updated/);
+    assert.deepEqual(settings().hooks.Stop.flatMap((g) => g.hooks.map((h) => h.command)), [hookCommand()]);
+    assert.match((await cli('update', '--provider', 'claude,opencode')).out, /hook opencode +unchanged/);
+  });
+});
+
+describe('hook add', () => {
+  it('names each tool the hook needs and this machine lacks', async () => {
+    const path = process.env.PATH;
+    process.env.PATH = home;
+    try {
+      const { code, out } = await cli('hook', 'add', '--provider', 'claude');
+      assert.equal(code, 0);
+      assert.match(out, /warning: go was not found/);
+      assert.match(out, /warning: golangci-lint was not found.*go install/);
+
+      for (const tool of ['go', 'golangci-lint']) {
+        writeFileSync(join(home, tool), '#!/bin/sh\n');
+        chmodSync(join(home, tool), 0o755);
+      }
+      assert.doesNotMatch((await cli('hook', 'add', '--provider', 'claude')).out, /warning/);
+    } finally {
+      process.env.PATH = path;
+    }
+  });
+});
+
 describe('hook as a plugin file', () => {
   it('is written with the command, and removed', async () => {
     await cli('hook', 'add', '--provider', 'opencode');
-    assert.ok(readFileSync(pluginFile(), 'utf8').includes(`const COMMAND = ${JSON.stringify(hookCommand().split(' '))};`));
+    assert.ok(readFileSync(pluginFile(), 'utf8').includes(`const COMMAND = ${JSON.stringify(['sh', '-c', hookCommand()])};`));
     await cli('hook', 'remove', '--provider', 'opencode');
     assert.equal(existsSync(pluginFile()), false);
   });

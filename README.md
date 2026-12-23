@@ -26,7 +26,7 @@ A skill asks the agent to run `go-gates`. A hook runs it every time, and hands a
 npx github:fascari/skills hook add --provider claude,opencode
 ```
 
-It acts only in repositories with a `## Go` section written by `setup-go-skills`. It is a fast first answer, so keep `go-gates` in the CI as the guarantee.
+It needs Go and [golangci-lint](https://golangci-lint.run) on the machine, and tells you when one is missing. It acts only in repositories with a `## Go` section written by `setup-go-skills`. It is a fast first answer, so keep `go-gates` in the CI as the guarantee.
 
 ## Start
 
