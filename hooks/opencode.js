@@ -44,16 +44,22 @@ async function setup(ctx) {
   const running = new Set();
   const blocks = new Map();
   const lastNotice = new Map();
+  const relaying = new Set();
 
   // A plugin has no way to show a warning, so the agent relays it, and only once while it stays the same.
   async function tell(sessionID, notice) {
-    if (lastNotice.get(sessionID) === notice) return;
-    lastNotice.set(sessionID, notice);
+    // The log file has a new name on every run, so it says nothing about the notice being new.
+    const subject = notice.replace(/^Full output in .*$/gm, '');
+    if (lastNotice.get(sessionID) === subject) return;
+    lastNotice.set(sessionID, subject);
+    relaying.add(sessionID);
     await ctx.session.synthetic({ sessionID, text: `Change nothing and tell the user, in their language: ${notice}` });
   }
 
   async function onIdle({ sessionID, background = [] }) {
     if (running.has(sessionID)) return;
+    // This stop only ends the relay of a notice. Checking it could send another notice, without end.
+    if (relaying.delete(sessionID)) return;
     running.add(sessionID);
     try {
       const session = await ctx.session.get({ sessionID });

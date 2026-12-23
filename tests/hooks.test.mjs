@@ -159,12 +159,25 @@ describe('plugin', () => {
   ]) {
     it(`reports ${name} once, not on every stop`, async () => {
       const { sent, stop } = await start(script);
-      await stop();
-      await stop();
+      for (let i = 0; i < 6; i += 1) await stop();
       assert.equal(sent.length, 1);
       assert.match(sent[0].text, want);
     });
   }
+
+  it('does not answer the stop its own notice caused, even when every notice differs', async () => {
+    const { sent, stop } = await start(`echo "{\\"systemMessage\\":\\"failing $$\\"}"`);
+    await stop();
+    await stop();
+    assert.equal(sent.length, 1);
+  });
+
+  it('takes a notice that differs only in its log file as the same', async () => {
+    const { sent, stop } = await start(`printf '{"systemMessage":"no linter\\\\nFull output in /tmp/go-gates.%s"}' $$`);
+    for (let i = 0; i < 6; i += 1) await stop();
+    assert.equal(sent.length, 1);
+    assert.match(sent[0].text, /Full output in/);
+  });
 
   it('leaves a subagent alone', async () => {
     const block = `echo '{"decision":"block","reason":"HARD"}'`;
