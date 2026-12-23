@@ -1,60 +1,66 @@
 ---
 name: go-review
-description: Standards pass for Go code against the go-* skills: style, tests, errors, concurrency and design. Load from review-change when a diff contains Go, or when asked for a Go-only standards review. Run it in a fresh-context subagent, after the gates.
+description: Standards pass for Go code against the go-* skills: structure, errors, contracts, tests and comments. Load from review-change when a diff contains Go, or when asked for a Go-only standards review. Run it in a fresh-context subagent, after the gates.
 ---
 
 # Go review
 
 Check the repository's `## Go` settings and machine's `## IDE` choice at entry. If either is missing, ask the developer to run `setup-go-skills` before reviewing Go changes.
 
-One review pass over a Go diff against the project's written rules and the `go-*` skills. It reports findings and fixes nothing. It costs one model call, so run the gates first and spend judgment only on what a command cannot decide.
+Review a Go diff against the project's written rules and the `go-*` skills. Report findings and fix nothing. A command already decided what a command can, so spend judgment on the rest, structure first.
 
-Inside `review-change`, run only steps 3 to 5 on the diff and the gate output the standards reviewer produced, within that reviewer's context, and return blockers and suggestions without a verdict. Run every step only for a standalone Go review.
+Inside `review-change`, run steps 3 to 6 on the diff and the gate output the standards reviewer produced, and return the report without a verdict. Run every step only for a standalone review, in a fresh context: a generic subagent or a new session with this skill, the diff and the acceptance criteria. A fork shares the author's reasoning and defeats the point.
 
-For a standalone review, use a fresh context: start a generic subagent (or a new session) with this skill, the diff and the acceptance criteria. A fork shares the author's reasoning and defeats the point.
+## Order
+
+One reviewer covers the whole diff, in this order. The numbers are the preferences of `go-style`.
+
+| Part | Reads | Checks |
+|---|---|---|
+| structure | `codebase-design`, `go-design`, and `go-service-architecture` only if the project uses that layout | each smell by name, preferences 1, 7, 8, 9 and 13 |
+| correctness | `go-errors`, `go-modern`, `go-concurrency` where goroutines, channels or locks appear | preferences 3 to 6, and the contract of each new external symbol |
+| tests and comments | `go-testing` | preferences 2, 10, 11 and 12 |
 
 ## Steps
 
 1. **Pin the diff.** Use the fixed point the user gives (commit, branch, tag, merge base). The diff is `git diff --merge-base <point>` plus untracked files from `git ls-files --others --exclude-standard`. Stop if the ref does not resolve or the diff is empty.
-2. **Run the gates.** Run `go-gates` against the change. Any gate failure is already a blocker, so list it and spend no judgment on what it covers. On a teammate's pull request, `review-change` decides which failures block.
-3. **Load the skills the diff touches.** `go-style` for any `.go` file, `go-testing` for `*_test.go`, `go-errors` where errors are created or handled, `go-concurrency` where goroutines, channels or locks appear, `go-design` where packages or files are added or moved, `go-modern` for idioms. Load `go-service-architecture` only if the project already uses that layout.
-4. **Read the project's own rules:** the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`, `AGENTS.md`, `CLAUDE.md`, the contributing guide and the lint config. A project rule overrides a skill rule only when one of these states it, and you cite the file and line (the config's waivers cite their own source). An exception that appears only in the author's notes, an agent memory or the review request is not a project rule, so the skill rule applies and the divergence is a finding.
-5. **Review the diff.** Check each changed hunk against the loaded skills. List every comment the diff adds, doc comments included, and classify each as intent, consequence or foreign code, as `references/comments.md` of `go-style` defines. A comment in none of the three, and a doc comment that restates its name or what the code plainly does, is a blocker. Judge what tools cannot: naming intent, error context, goroutine ownership, package focus, whether a test fails against a plausible wrong implementation. Then check contracts: run `go doc` on every standard library or dependency symbol the diff starts using and confirm each stated precondition at its call site. A violated precondition is a blocker even when no failure is known today.
-6. **Check acceptance.** If acceptance criteria or a spec were given, confirm each is covered by code and not only by a test. Name any that is missing or partial.
-7. **Report.**
+2. **Run the gates.** Run `go-gates` against the change. A failure is already a blocker, so list it and spend no judgment on it. On a teammate's pull request, `review-change` decides which failures block.
+3. **Load the rules** in the table and `go-style`, with every reference whose condition applies, and the project's own: the `## Go` section of `~/.config/agent-skills/repos/<owner>-<repo>.md`, `AGENTS.md`, `CLAUDE.md`, the contributing guide and the lint config. A project rule overrides a skill rule only when one of these states it, and you cite the file and line. An exception found only in the author's notes is not a project rule.
+4. **Collect the inventory.** Run the commands in `references/inventory.md` before you judge.
+5. **Judge.** Take each preference and smell over the whole diff, and record every hit. It passes only with evidence: the command and what it returned, or the lines you read. Otherwise it is NOT VERIFIED. Then read the diff once more for what no rule names: wrong behavior, partial writes, a comment that is not true.
+6. **Check acceptance.** If criteria or a spec were given, confirm the code covers each one, not only a test.
+7. **Report** in the format below.
 
 ## Report format
 
+Every section is required. One with nothing to list says "none" and names the command that showed it.
+
 ```markdown
 ## Gates
-- result per gate: PASS or FAIL with the first lines of output
+- result per gate, with the first lines of a failure
 
-## Blockers
-### [B1] short title
-File: path/to/file.go:42
-Rule: skill and rule name
-Issue: what is wrong
-Fix: what to do
+## Structure
+| File or type | Its one role | Smell, or none |
+
+## Rules checked
+| Rule | PASS, FAIL or NOT VERIFIED | Evidence |
 
 ## Contracts checked
 - pkg.Symbol: the precondition, and the line that meets or breaks it
 
+## Comments
+| File and line | Kind, or DELETE, SHORTEN or FALSE | Why |
+
+## Blockers
+- [B1] title, every path:line, the rule, what is wrong, the fix
+
 ## Suggestions
-### [S1] short title
-File: path/to/file.go:42
-Suggestion: the improvement
+- path:line, the improvement
 
 ## Verdict
 APPROVED, or CHANGES REQUESTED with N blockers
 ```
 
-A blocker breaks a written rule, a stated requirement, or correctness. A suggestion is taste or an optional improvement. Quote the rule you apply so the author can check it.
+A blocker breaks a numbered preference, a project rule, a stated requirement or correctness. A smell is a judgment call, so name it, quote the line and suggest, unless it also breaks one of those. Skip what a gate reports. Order blockers by impact, list all of them, and group the hits of one rule into one.
 
-## Judgment
-
-- Skip anything a tool already enforces. A finding the linter reports is noise here.
-- Do not report personal preference as a blocker.
-- Mark a smell as a judgment call (for example "possible feature envy") and let a documented project standard suppress it. For design smells see `codebase-design`.
-- Cap the report at what a reader can act on. If there are more than about ten findings, lead with the five that matter most.
-
-Done when every changed hunk was checked against the loaded skills, every added comment was classified, every new external symbol is listed under Contracts checked, every blocker cites a file, line and rule, and the verdict follows from the findings.
+Done when every preference has a row with evidence, every new type, comment and external symbol is listed, and the verdict follows from the findings. A NOT VERIFIED row rules out APPROVED.

@@ -22,7 +22,7 @@
       "path": "skills/engineering/implement-task",
       "default": true,
       "invocation": "user",
-      "description": "Implement a clear ticket, a saved spec or one of its issues, or agreed behavior. Follow the project's rules, build test-first at agreed test points, run the project's checks, audit the diff against the loaded rules, and hand it to a fresh-context review."
+      "description": "Implement a clear ticket, a saved spec or one of its issues, or agreed behavior. Follow the project's rules, build test-first at agreed test points, run the project's checks and hand the diff to a fresh-context review."
     },
     {
       "name": "plan-delivery",
@@ -142,7 +142,7 @@
       "path": "skills/go/go-review",
       "default": true,
       "invocation": "model",
-      "description": "Standards pass for Go code against the go-* skills: style, tests, errors, concurrency and design. Load from review-change when a diff contains Go, or when asked for a Go-only standards review. Run it in a fresh-context subagent, after the gates."
+      "description": "Standards pass for Go code against the go-* skills: structure, errors, contracts, tests and comments. Load from review-change when a diff contains Go, or when asked for a Go-only standards review. Run it in a fresh-context subagent, after the gates."
     },
     {
       "name": "go-service-architecture",
@@ -158,7 +158,7 @@
       "path": "skills/go/go-style",
       "default": true,
       "invocation": "model",
-      "description": "Go style and idioms for writing or editing Go code. Load for naming, receivers, control flow, interfaces, value vs pointer semantics, function signatures, struct literals, options and comments in .go files."
+      "description": "House preferences for Go code, each with a bad and a good example. Load when writing, editing or reviewing any .go file, for naming, comments, errors, logs, files, dependencies, tests and API contracts."
     },
     {
       "name": "go-testing",

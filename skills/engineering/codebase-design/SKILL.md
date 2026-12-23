@@ -52,7 +52,7 @@ Comments come in two kinds with opposite defaults.
 | Implementation comment | none, except the why when it is not obvious | explain a surprising decision in a body |
 | Interface comment | required when the signature is not enough | let the caller use it without reading the body |
 
-An interface comment states the contract: preconditions, side effects, ordering, format expectations and error semantics. If a new developer would have to read the body to use the function correctly, add one. If the signature alone suffices, add none.
+An interface comment states the contract: preconditions, side effects, ordering, format expectations and error semantics. If a new developer would have to read the body to use the function correctly, add one. If the signature alone suffices, add none. Where a language skill sets its own comment rules, as `go-style` does, that skill wins.
 
 ```
 // Get returns the item for key, or NotFound if absent.
@@ -62,7 +62,7 @@ get(key) -> (Item, Error)
 
 ## Design first, then test
 
-The unit of development is a design unit: a function, a type or a small set of related operations. Design the types, boundaries and contract, implement tens to a few hundred lines, write comprehensive tests, then refactor from what both revealed. Tests validate the design but do not replace it. Writing test by test with no upfront design produces tactical code faster than refactoring can repair it. Tests first is fine once the design is clear, such as a known pattern, a small fix, a bug reproduction, or test points whose interface and contract were agreed beforehand, as `implement-task` requires.
+Design the types, boundaries and contract, implement tens to a few hundred lines, test, then refactor from what both revealed. Tests first is fine once the design is clear, or when the test points were agreed beforehand, as `implement-task` requires.
 
 ## Balance every tradeoff
 
@@ -75,14 +75,25 @@ Every rule has a point of diminishing returns. A rule that pushes only one way i
 | Tests early | bugs found sooner | design thinking is postponed to make the next test pass |
 | More interfaces | decoupling | an interface has one implementation and is never swapped |
 
-## Focus on what matters
+## Smells
 
-Prioritize correctness and clarity of core logic, interface contracts that spare callers the internals, test coverage that enables refactoring, and performance that real users feel. Do not let whether a 10-line function should be 5 lines, or whether a comment could become a longer name, dominate a design. If attention to the minor causes you to miss an entangled decomposition, a missing contract or a performance regression, the system got worse.
+Look for these before any question of style. Each is a judgment call, so name it, quote the line and say what the change costs. A documented project standard wins over it.
 
-## Scope sets specificity
+| Smell | Sign | Fix |
+|---|---|---|
+| Mysterious Name | a name that hides what it does, or two that differ by nothing (`store`, `save`) | rename, and when no honest name comes, rethink the design |
+| Duplicated Code | the same logic shape in two places of the change | extract it, call it from both |
+| Feature Envy | a method that uses another type's data more than its own | move it there |
+| Data Clumps | the same few values always travel together | give them a type |
+| Primitive Obsession | a string or a number stands for a domain concept, such as a status | give it a small type |
+| Repeated Switches | the same cascade on the same value recurs | one map or one method |
+| Shotgun Surgery | one logical change touches many files | gather what changes together |
+| Divergent Change | one type or file changes for unrelated reasons, such as a type with 15 methods | split by reason |
+| Speculative Generality | a parameter, hook or abstraction no requirement asks for | delete it |
+| Message Chains | `a.b().c().d()` over types you own | one method on the first object |
+| Middle Man | a type that only forwards calls | call the target |
+| Refused Bequest | an implementer that ignores most of what it takes on | compose instead |
 
-The larger the scope, the more descriptive the name. Top-level functions take short, general names and deeper ones grow more specific. A variable in a one-line scope can be a single letter.
+Done when each extraction passes the guardrails, each contract the signature cannot show is stated as the language skill allows, no wrapper exists that hides nothing, and each smell was looked for by name.
 
-Done when each extraction passes the guardrails, each non-obvious interface has a contract comment, and no wrapper exists that hides nothing.
-
-Sources: *A Philosophy of Software Design* by John Ousterhout and *Clean Code* by Robert C. Martin.
+Sources: *A Philosophy of Software Design* by John Ousterhout and *Clean Code* by Robert C. Martin. The smells come from *Refactoring* by Martin Fowler, chapter 3, in the selection of Matt Pocock's [code-review](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md).
