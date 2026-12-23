@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { HOOK_PROVIDERS, applyHook } from './hooks.mjs';
 import { PROVIDERS, PROVIDER_NAMES, detectProviders } from './providers.mjs';
 import {
   applyInstall,
@@ -20,6 +21,9 @@ Usage
   fascari-skills remove  [options]   remove skills this installer installed
   fascari-skills list    [options]   show the catalog, or what is installed
   fascari-skills doctor  [options]   find missing, edited or duplicated installs
+  fascari-skills hook add|remove [options]
+                                     run go-gates each time the agent is about to
+                                     stop (claude, opencode). 'update' refreshes it
 
 Options
   --provider <list>     claude, codex, copilot, opencode, grok (comma separated).
@@ -113,11 +117,13 @@ export async function run(argv, io = defaultIo()) {
     findings.forEach((f) => io.out(`problem: ${f}`));
     return 1;
   }
-  if (!['add', 'install', 'update', 'remove'].includes(command)) return fail(io, `unknown command "${command}"\n\n${HELP}`);
+  if (!['add', 'install', 'update', 'remove', 'hook'].includes(command)) return fail(io, `unknown command "${command}"\n\n${HELP}`);
 
   let providers = values['all-providers'] ? PROVIDER_NAMES : splitList(values.provider ? [values.provider] : []);
   const unknown = providers.filter((p) => !PROVIDERS[p]);
   if (unknown.length > 0) return fail(io, `unknown provider "${unknown[0]}". Choose from: ${PROVIDER_NAMES.join(', ')}`);
+
+  if (command === 'hook') return hook({ action: positionals[1], providers, scope, values, ctx, io, show });
 
   let skills;
   let finalScope = scope;
@@ -156,6 +162,9 @@ export async function run(argv, io = defaultIo()) {
     if (command === 'update') {
       const { results, skipped } = applyUpdate({ ...common, catalog }, ctx);
       printRows(io, results, skipped, show);
+      const hooked = providers.filter((p) => HOOK_PROVIDERS.includes(p));
+      const refreshed = applyHook({ action: 'update', providers: hooked, scope: finalScope, dryRun: common.dryRun }, ctx);
+      printHooks(io, refreshed.filter((row) => !row.action.endsWith('absent')), show);
       return 0;
     }
     const { results, skipped } = applyRemove({ ...common, names: splitList(values.skill) }, ctx);
@@ -163,6 +172,23 @@ export async function run(argv, io = defaultIo()) {
     return 0;
   } catch (error) {
     return fail(io, error.message);
+  }
+}
+
+function hook({ action, providers, scope, values, ctx, io, show }) {
+  if (!['add', 'remove'].includes(action)) return fail(io, 'hook takes add or remove');
+  if (providers.length === 0) return fail(io, `no provider selected. Pass --provider ${HOOK_PROVIDERS.join('|')}`);
+  try {
+    printHooks(io, applyHook({ action, providers, scope, dryRun: Boolean(values['dry-run']) }, ctx), show);
+    return 0;
+  } catch (error) {
+    return fail(io, error.message);
+  }
+}
+
+function printHooks(io, rows, show) {
+  for (const row of rows) {
+    io.out(`hook ${row.provider.padEnd(9)} ${row.action.padEnd(16)} ${row.file ? show(row.file) : `(${row.reason})`}`);
   }
 }
 

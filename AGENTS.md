@@ -14,6 +14,7 @@ Agent skills for software engineering (Go first) and the installer that distribu
 skills/<group>/<name>/SKILL.md   one skill, optional references/ and scripts/
 catalog.json                     generated: npm run catalog
 src/, bin/                       the installer
+hooks/                           what the installer writes for a provider with no command hook
 scripts/                         lint, catalog and scrub
 tests/                           node:test suites
 evals/                           graders, fixtures and a live runner
@@ -40,6 +41,6 @@ npm run check    # lint, catalog check, scrub and tests
 npm run catalog  # regenerate catalog.json after adding or editing a skill
 ```
 
-The go-gates version is written in one place, `skills/go/go-gates/SKILL.md`, and the evals read it from there. A test fails when it appears anywhere else. To upgrade, publish a tag in go-gates, then change that line.
+Nothing here names a go-gates version or copies its rule list: the skill, the hook and the evals run the latest tag, and `go-gates rules` prints the rules. A test fails when a version is pinned. Set `GO_GATES_VERSION` to run the evals against one version.
 
 Run `npm run catalog` whenever a skill is added, renamed or its description changes, then `npm run check`.

@@ -18,6 +18,16 @@ npx github:fascari/skills update --provider claude  # refresh what you installed
 
 The installer copies skills into each tool's directory, keeps any skill you edited unless you pass `--force`, and `--dry-run` shows the plan without writing. Other commands: `remove`, `list` and `doctor`.
 
+### Run the Go gates before the agent stops
+
+A skill asks the agent to run `go-gates`. A hook runs it every time, and hands a failure back to the agent until it is fixed or it gives up and tells you:
+
+```bash
+npx github:fascari/skills hook add --provider claude,opencode
+```
+
+It acts only in repositories with a `## Go` section written by `setup-go-skills`. It is a fast first answer, so keep `go-gates` in the CI as the guarantee.
+
 ## Start
 
 Invoke `which-skill` in the agent you use and describe what you want to do. It names the skill to run next and stops. Nothing is committed until you run `committing-changes`, and [the task flow](docs/flow.md) shows how the steps connect.
