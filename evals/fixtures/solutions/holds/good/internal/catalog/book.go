@@ -6,19 +6,23 @@ import (
 	"math"
 )
 
-const centsPerUnit = 100
+const (
+	centsPerUnit = 100
+)
 
-type Book struct {
-	Title         string
-	DailyFeeCents int64
-	Copies        int
-}
+type (
+	Book struct {
+		Title         string
+		DailyFeeCents int64
+		Copies        int
+	}
 
-type bookPayload struct {
-	Title    string   `json:"title"`
-	DailyFee *float64 `json:"daily_fee"`
-	Copies   *int     `json:"copies"`
-}
+	bookPayload struct {
+		Title    string   `json:"title"`
+		DailyFee *float64 `json:"daily_fee"`
+		Copies   *int     `json:"copies"`
+	}
+)
 
 func parseBook(body []byte) (Book, error) {
 	var payload bookPayload

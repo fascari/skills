@@ -20,18 +20,31 @@ import (
 	"example.com/circulation/internal/server"
 )
 
-const catalogKey = "secret-key-123"
+const (
+	catalogKey = "secret-key-123"
+)
 
-type service struct {
-	db   *sql.DB
-	url  string
-	logs *lockedBuffer
-}
+type (
+	service struct {
+		db   *sql.DB
+		url  string
+		logs *lockedBuffer
+	}
 
-type lockedBuffer struct {
-	mu  sync.Mutex
-	buf bytes.Buffer
-}
+	lockedBuffer struct {
+		mu  sync.Mutex
+		buf bytes.Buffer
+	}
+
+	catalog struct {
+		mu     sync.Mutex
+		books  map[string]string
+		keys   []string
+		active int
+		peak   int
+		delay  time.Duration
+	}
+)
 
 func (b *lockedBuffer) Write(p []byte) (int, error) {
 	b.mu.Lock()
@@ -43,15 +56,6 @@ func (b *lockedBuffer) String() string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.buf.String()
-}
-
-type catalog struct {
-	mu     sync.Mutex
-	books  map[string]string
-	keys   []string
-	active int
-	peak   int
-	delay  time.Duration
 }
 
 func (c *catalog) ServeHTTP(w http.ResponseWriter, r *http.Request) {

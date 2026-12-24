@@ -11,7 +11,9 @@ import (
 	"example.com/circulation/internal/server"
 )
 
-const readTimeout = 5 * time.Second
+const (
+	readTimeout = 5 * time.Second
+)
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))

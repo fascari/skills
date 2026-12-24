@@ -9,19 +9,23 @@ import (
 	"time"
 )
 
-const maxCatalogRequests = 4
+const (
+	maxCatalogRequests = 4
+)
 
-type Refreshed struct {
-	Ready    int
-	Failures []error
-}
+type (
+	Refreshed struct {
+		Ready    int
+		Failures []error
+	}
 
-type Refresher struct {
-	store   Store
-	catalog Catalog
-	now     func() time.Time
-	slots   chan struct{}
-}
+	Refresher struct {
+		store   Store
+		catalog Catalog
+		now     func() time.Time
+		slots   chan struct{}
+	}
+)
 
 // NewRefresher returns a Refresher whose overlapping refreshes share one
 // limit of catalog requests, so a service needs a single one.

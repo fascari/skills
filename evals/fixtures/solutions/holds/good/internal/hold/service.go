@@ -7,23 +7,25 @@ import (
 	"time"
 )
 
-type Members interface {
-	CanBorrow(ctx context.Context, id string) (bool, error)
-}
+type (
+	Members interface {
+		CanBorrow(ctx context.Context, id string) (bool, error)
+	}
 
-type ServiceConfig struct {
-	Members Members
-	Catalog Catalog
-	Store   Store
-	Now     func() time.Time
-}
+	ServiceConfig struct {
+		Members Members
+		Catalog Catalog
+		Store   Store
+		Now     func() time.Time
+	}
 
-type Service struct {
-	members Members
-	catalog Catalog
-	store   Store
-	now     func() time.Time
-}
+	Service struct {
+		members Members
+		catalog Catalog
+		store   Store
+		now     func() time.Time
+	}
+)
 
 func NewService(cfg ServiceConfig) Service {
 	return Service{

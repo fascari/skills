@@ -11,37 +11,41 @@ import (
 	"example.com/circulation/internal/hold"
 )
 
-const maxRequestBytes = 1 << 16
+const (
+	maxRequestBytes = 1 << 16
+)
 
-type placeHoldRequest struct {
-	MemberID string `json:"member_id"`
-	ISBN     string `json:"isbn"`
-}
+type (
+	placeHoldRequest struct {
+		MemberID string `json:"member_id"`
+		ISBN     string `json:"isbn"`
+	}
 
-type holdResponse struct {
-	ID            string      `json:"id"`
-	MemberID      string      `json:"member_id"`
-	ISBN          string      `json:"isbn"`
-	Title         string      `json:"title"`
-	DailyFeeCents int64       `json:"daily_fee_cents"`
-	Status        hold.Status `json:"status"`
-}
+	holdResponse struct {
+		ID            string      `json:"id"`
+		MemberID      string      `json:"member_id"`
+		ISBN          string      `json:"isbn"`
+		Title         string      `json:"title"`
+		DailyFeeCents int64       `json:"daily_fee_cents"`
+		Status        hold.Status `json:"status"`
+	}
 
-type holdsResponse struct {
-	Holds []holdResponse `json:"holds"`
-}
+	holdsResponse struct {
+		Holds []holdResponse `json:"holds"`
+	}
 
-type refreshResponse struct {
-	Ready  int `json:"ready"`
-	Failed int `json:"failed"`
-}
+	refreshResponse struct {
+		Ready  int `json:"ready"`
+		Failed int `json:"failed"`
+	}
 
-type holdHandler struct {
-	service   hold.Service
-	refresher hold.Refresher
-	respond   responder
-	logger    *slog.Logger
-}
+	holdHandler struct {
+		service   hold.Service
+		refresher hold.Refresher
+		respond   responder
+		logger    *slog.Logger
+	}
+)
 
 func (h holdHandler) place(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxRequestBytes))

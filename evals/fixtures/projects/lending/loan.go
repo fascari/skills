@@ -17,17 +17,19 @@ var (
 	ErrOverdue      = errors.New("loan is overdue")
 )
 
-type Loan struct {
-	ID       string
-	MemberID string
-	DueAt    time.Time
-	Renewals int
-}
+type (
+	Loan struct {
+		ID       string
+		MemberID string
+		DueAt    time.Time
+		Renewals int
+	}
 
-type Repository interface {
-	FindByID(ctx context.Context, id string) (Loan, error)
-	Save(ctx context.Context, loan Loan) error
-}
+	Repository interface {
+		FindByID(ctx context.Context, id string) (Loan, error)
+		Save(ctx context.Context, loan Loan) error
+	}
+)
 
 func (l Loan) Renew(now time.Time) (Loan, error) {
 	if now.After(l.DueAt) {

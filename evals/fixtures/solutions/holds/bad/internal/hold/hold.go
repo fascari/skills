@@ -1,9 +1,11 @@
 package hold
 
-// Service places holds, lists them, refreshes them, cancels them,
-// counts them, exports them and audits them, so every change to
-// holds ends up in this one type.
-type Service struct{}
+type (
+	// Service places holds, lists them, refreshes them, cancels them,
+	// counts them, exports them and audits them, so every change to
+	// holds ends up in this one type.
+	Service struct{}
+)
 
 func (s Service) Place() {}
 

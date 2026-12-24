@@ -10,7 +10,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type catalogFunc func(ctx context.Context, isbn string) (Book, error)
+type (
+	catalogFunc func(ctx context.Context, isbn string) (Book, error)
+)
 
 func (f catalogFunc) FindBook(ctx context.Context, isbn string) (Book, error) {
 	return f(ctx, isbn)

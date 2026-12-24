@@ -22,23 +22,25 @@ const (
 	placeDune  = `{"member_id":"MEM001","isbn":"111"}`
 )
 
-type holdRow struct {
-	ID            string
-	MemberID      string
-	ISBN          string
-	Title         string
-	DailyFeeCents int64
-	Status        string
-	CreatedAt     int64
-	Events        string
-}
+type (
+	holdRow struct {
+		ID            string
+		MemberID      string
+		ISBN          string
+		Title         string
+		DailyFeeCents int64
+		Status        string
+		CreatedAt     int64
+		Events        string
+	}
 
-type library struct {
-	handler http.Handler
-	db      *sql.DB
-	logs    *bytes.Buffer
-	books   map[string]string
-}
+	library struct {
+		handler http.Handler
+		db      *sql.DB
+		logs    *bytes.Buffer
+		books   map[string]string
+	}
+)
 
 func TestServer_PlaceHold_ShouldStoreAndReturnTheHold(t *testing.T) {
 	lib := newLibrary(t)

@@ -8,18 +8,25 @@ import (
 	"time"
 )
 
-type eventKind string
+type (
+	eventKind string
+
+	Store struct {
+		db *sql.DB
+	}
+
+	event struct {
+		holdID string
+		kind   eventKind
+		at     time.Time
+	}
+)
 
 const (
 	eventCreated eventKind = "created"
 	eventReady   eventKind = "ready"
+	selectHolds            = "SELECT id, member_id, isbn, title, daily_fee_cents, status, created_at FROM holds "
 )
-
-const selectHolds = "SELECT id, member_id, isbn, title, daily_fee_cents, status, created_at FROM holds "
-
-type Store struct {
-	db *sql.DB
-}
 
 func NewStore(db *sql.DB) Store {
 	return Store{db: db}
@@ -123,12 +130,6 @@ func (s Store) inTx(ctx context.Context, write func(tx *sql.Tx) error) error {
 		return fmt.Errorf("committing: %w", err)
 	}
 	return nil
-}
-
-type event struct {
-	holdID string
-	kind   eventKind
-	at     time.Time
 }
 
 func recordEvent(ctx context.Context, tx *sql.Tx, e event) error {

@@ -15,13 +15,15 @@ var (
 	ErrOverdue      = errors.New("loan is overdue")
 )
 
-type Loan struct {
-	ID       string
-	MemberID string
-	ISBN     string
-	DueAt    time.Time
-	Renewals int
-}
+type (
+	Loan struct {
+		ID       string
+		MemberID string
+		ISBN     string
+		DueAt    time.Time
+		Renewals int
+	}
+)
 
 func (l Loan) Renew(now time.Time) (Loan, error) {
 	if now.After(l.DueAt) {

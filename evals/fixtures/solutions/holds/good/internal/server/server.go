@@ -13,27 +13,29 @@ import (
 	"example.com/circulation/internal/member"
 )
 
-type Config struct {
-	DB         *sql.DB
-	CatalogURL string
-	CatalogKey string
-	Logger     *slog.Logger
-	Now        func() time.Time
-}
+type (
+	Config struct {
+		DB         *sql.DB
+		CatalogURL string
+		CatalogKey string
+		Logger     *slog.Logger
+		Now        func() time.Time
+	}
 
-type memberResponse struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Blocked bool   `json:"blocked"`
-}
+	memberResponse struct {
+		ID      string `json:"id"`
+		Name    string `json:"name"`
+		Blocked bool   `json:"blocked"`
+	}
 
-type errorResponse struct {
-	Code string `json:"code"`
-}
+	errorResponse struct {
+		Code string `json:"code"`
+	}
 
-type responder struct {
-	logger *slog.Logger
-}
+	responder struct {
+		logger *slog.Logger
+	}
+)
 
 func New(cfg Config) http.Handler {
 	members := member.NewStore(cfg.DB)

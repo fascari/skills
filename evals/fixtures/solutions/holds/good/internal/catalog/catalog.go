@@ -15,11 +15,13 @@ const (
 	maxBodyBytes   = 1 << 20
 )
 
-type Client struct {
-	baseURL string
-	key     string
-	http    *http.Client
-}
+type (
+	Client struct {
+		baseURL string
+		key     string
+		http    *http.Client
+	}
+)
 
 func New(baseURL, key string) Client {
 	return Client{

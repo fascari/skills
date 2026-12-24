@@ -9,11 +9,15 @@ import (
 	"example.com/circulation/internal/hold"
 )
 
-var _ hold.Catalog = books{}
+var (
+	_ hold.Catalog = books{}
+)
 
-type books struct {
-	client catalog.Client
-}
+type (
+	books struct {
+		client catalog.Client
+	}
+)
 
 func (b books) FindBook(ctx context.Context, isbn string) (hold.Book, error) {
 	book, err := b.client.FindBook(ctx, isbn)

@@ -1,7 +1,9 @@
 package member
 
-type Member struct {
-	ID      string
-	Name    string
-	Blocked bool
-}
+type (
+	Member struct {
+		ID      string
+		Name    string
+		Blocked bool
+	}
+)

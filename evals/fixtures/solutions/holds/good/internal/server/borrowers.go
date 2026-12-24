@@ -9,11 +9,15 @@ import (
 	"example.com/circulation/internal/member"
 )
 
-var _ hold.Members = borrowers{}
+var (
+	_ hold.Members = borrowers{}
+)
 
-type borrowers struct {
-	store member.Store
-}
+type (
+	borrowers struct {
+		store member.Store
+	}
+)
 
 func (b borrowers) CanBorrow(ctx context.Context, id string) (bool, error) {
 	m, err := b.store.FindByID(ctx, id)
