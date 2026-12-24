@@ -92,6 +92,19 @@ description: House preferences for Go code, each with a bad and a good example. 
     }
     ```
 
+14. **Group `const`, `var` and `type` declarations,** one block of each kind per file. The project wins when its lint config or its existing code keeps them loose.
+
+    ```go
+    type Loan struct { ... }   // bad: loose declarations one after the other
+    type Store struct { ... }
+
+    type (                     // good
+        Loan struct { ... }
+
+        Store struct { ... }
+    )
+    ```
+
 ## Rules with no check yet
 
 - Receivers take 1 or 2 letters. A symbol does not repeat its package (`widget.New`), and a variable does not carry its type (`users`, not `userSlice`).

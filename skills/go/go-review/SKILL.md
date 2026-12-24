@@ -17,7 +17,7 @@ One reviewer covers the whole diff, in this order. The numbers are the preferenc
 
 | Part | Reads | Checks |
 |---|---|---|
-| structure | `codebase-design`, `go-design`, and `go-service-architecture` only if the project uses that layout | each smell by name, preferences 1, 7, 8, 9 and 13 |
+| structure | `codebase-design`, `go-design`, and `go-service-architecture` only if the project uses that layout | each smell by name, preferences 1, 7, 8, 9, 13 and 14 |
 | correctness | `go-errors`, `go-modern`, `go-concurrency` where goroutines, channels or locks appear | preferences 3 to 6, and the contract of each new external symbol |
 | tests and comments | `go-testing` | preferences 2, 10, 11 and 12 |
 
