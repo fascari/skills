@@ -22,17 +22,20 @@ Pushing and opening a pull request are outward-facing, so show the plan and wait
    - Title: imperative and brief, in the repo's style.
    - Assignee: the current user (`@me`).
    - Labels: only labels that exist. Add none when recent merged pull requests carry none or a bot labels by path. Never create labels to fill a table.
-7. **Write the body.** Use the repo's own template headings, or the shape of recent merged bodies when there is no template. Match their length. Give space to what the diff cannot show:
+7. **Write the body.** Use the repo's own template headings, or the shape of recent merged bodies when there is no template. Match their length.
+
+   Describe the feature: the problem, and what a person can do now that they could not before, in words someone who does not read code follows. Keep implementation out (routes, fields, functions, packages, design choices), since the diff shows it. Only a pull request whose purpose is technical, such as a refactor, a migration or a dependency bump, explains the technical change itself.
+
+   Add one of these only when a reviewer would be hurt by not knowing it, in one or two lines:
    - merge or deploy order across repos or pull requests when a wrong order breaks something
    - behavior that changes for someone whose code did not change
-   - a measurement that justifies the change
    - a rollback caveat that is not obvious
 
    Leave out file-by-file restatements and tables the team never uses. Link the tracker item the way the template expects, preferring a named link over a long numeric id. Check only checklist items you verified. Match the test section's habit, with one line where the team writes "CI is enough" and real steps only for a flow a reviewer must exercise. Link another pull request or issue as a bare URL alone on a list item under a short lead line so GitHub renders the reference. Put each paragraph on one unbroken line with a blank line between blocks. Add no co-author trailer. That belongs only in commit messages.
 
    Then load `remove-ai-tells` and apply it to the title and the body, keeping the template's headings. Do this before every plan you show, including after an edit.
-8. **Show the plan and wait.** Show the title, base, assignee, labels, draft or ready, the push command, the body and the exact `gh pr create` command. Accept "draft" as an answer.
+8. **Show the plan and wait.** Show the title, base, assignee, labels, draft or ready, the push command and the exact `gh pr create` command. Show the body as rendered Markdown in the reply, between two horizontal rules and never inside a code block, so the user reads it as it will look on the forge. Do the same whenever the user asks to see it again. Accept "draft" as an answer.
 9. **Open it.** Push first. Use `git push` so pre-push hooks run, as `git push -u origin <branch>` when `git rev-parse @{u}` fails, since a new branch has no upstream until its first push, and `--no-verify` only when the user asked for it. Write the body to a file with the file-writing tool, never a shell heredoc, then run `PAGER=cat gh pr create --title ... --base ... --assignee "@me" --body-file <file>`, adding `--label` for each label and `--draft` when requested. If a label is missing, open without it and say so.
 10. **Report.** Show the URL and a short summary with `PAGER=cat gh pr view`.
 
-Done when the user approved a plan whose text went through `remove-ai-tells`, the pull request is open on the right base with the repo's template and a body of the observed length, and the URL was shown.
+Done when the user approved a plan that showed the body as rendered Markdown, focused on the feature and passed through `remove-ai-tells`, the pull request is open on the right base with the repo's template and a body of the observed length, and the URL was shown.
