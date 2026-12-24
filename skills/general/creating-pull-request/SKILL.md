@@ -29,8 +29,10 @@ Pushing and opening a pull request are outward-facing, so show the plan and wait
    - a rollback caveat that is not obvious
 
    Leave out file-by-file restatements and tables the team never uses. Link the tracker item the way the template expects, preferring a named link over a long numeric id. Check only checklist items you verified. Match the test section's habit, with one line where the team writes "CI is enough" and real steps only for a flow a reviewer must exercise. Link another pull request or issue as a bare URL alone on a list item under a short lead line so GitHub renders the reference. Put each paragraph on one unbroken line with a blank line between blocks. Add no co-author trailer. That belongs only in commit messages.
+
+   Then load `remove-ai-tells` and apply it to the title and the body, keeping the template's headings. Do this before every plan you show, including after an edit.
 8. **Show the plan and wait.** Show the title, base, assignee, labels, draft or ready, the push command, the body and the exact `gh pr create` command. Accept "draft" as an answer.
 9. **Open it.** Push first. Use `git push` so pre-push hooks run, as `git push -u origin <branch>` when `git rev-parse @{u}` fails, since a new branch has no upstream until its first push, and `--no-verify` only when the user asked for it. Write the body to a file with the file-writing tool, never a shell heredoc, then run `PAGER=cat gh pr create --title ... --base ... --assignee "@me" --body-file <file>`, adding `--label` for each label and `--draft` when requested. If a label is missing, open without it and say so.
 10. **Report.** Show the URL and a short summary with `PAGER=cat gh pr view`.
 
-Done when the user approved the plan, the pull request is open on the right base with the repo's template and a body of the observed length, and the URL was shown.
+Done when the user approved a plan whose text went through `remove-ai-tells`, the pull request is open on the right base with the repo's template and a body of the observed length, and the URL was shown.
