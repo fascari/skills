@@ -6,12 +6,13 @@ import { join, resolve } from 'node:path';
 // skill directories this provider scans as well. OpenCode keeps one definition
 // per skill id (the later source wins), so a second copy cannot show twice, but
 // an older copy in another directory can shadow a newer one. Installing once
-// avoids that.
+// avoids that. `instructions` is the global file the agent loads in every session.
 export const PROVIDERS = {
   claude: {
     label: 'Claude Code',
     detect: (home) => join(home, '.claude'),
     user: (home) => join(home, '.claude', 'skills'),
+    instructions: (home) => join(home, '.claude', 'CLAUDE.md'),
     project: (cwd) => join(cwd, '.claude', 'skills'),
     alsoReads: [],
   },
@@ -19,6 +20,7 @@ export const PROVIDERS = {
     label: 'Codex CLI',
     detect: (home) => join(home, '.codex'),
     user: (home) => join(home, '.agents', 'skills'),
+    instructions: (home) => join(home, '.codex', 'AGENTS.md'),
     project: (cwd) => join(cwd, '.agents', 'skills'),
     alsoReads: [],
   },
@@ -26,6 +28,7 @@ export const PROVIDERS = {
     label: 'GitHub Copilot',
     detect: (home) => join(home, '.copilot'),
     user: (home) => join(home, '.copilot', 'skills'),
+    instructions: (home) => join(home, '.copilot', 'copilot-instructions.md'),
     project: (cwd) => join(cwd, '.agents', 'skills'),
     alsoReads: [],
   },
@@ -33,6 +36,7 @@ export const PROVIDERS = {
     label: 'OpenCode',
     detect: (home) => join(home, '.config', 'opencode'),
     user: (home) => join(home, '.config', 'opencode', 'skills'),
+    instructions: (home) => join(home, '.config', 'opencode', 'AGENTS.md'),
     project: (cwd) => join(cwd, '.agents', 'skills'),
     alsoReads: ['claude', 'codex'],
   },

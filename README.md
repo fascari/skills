@@ -16,7 +16,7 @@ npx github:fascari/skills add --provider claude     # default set for one tool
 npx github:fascari/skills update --provider claude  # refresh what you installed
 ```
 
-The installer copies skills into each tool's directory, keeps any skill you edited unless you pass `--force`, and `--dry-run` shows the plan without writing. Other commands: `remove`, `list` and `doctor`.
+The installer copies skills into each tool's directory, keeps any skill you edited unless you pass `--force`, and `--dry-run` shows the plan without writing. Other commands: `remove`, `list` and `doctor`. Your global instruction file and `~/.config/agent-skills` are yours, so `update` never edits them: it warns, as `doctor` does, when they hold an old `go-skills` block or cite a skill file that is gone.
 
 ### Run the Go gates before the agent stops
 

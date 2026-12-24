@@ -1,7 +1,9 @@
 import { parseArgs } from 'node:util';
 import { HOOK_PROVIDERS, applyHook, missingTools } from './hooks.mjs';
 import { PROVIDERS, PROVIDER_NAMES, detectProviders } from './providers.mjs';
+import { staleSettings } from './settings.mjs';
 import {
+  SOURCE_ROOT,
   applyInstall,
   applyRemove,
   applyUpdate,
@@ -20,7 +22,8 @@ Usage
   fascari-skills update  [options]   refresh installed skills from this source
   fascari-skills remove  [options]   remove skills this installer installed
   fascari-skills list    [options]   show the catalog, or what is installed
-  fascari-skills doctor  [options]   find missing, edited or duplicated installs
+  fascari-skills doctor  [options]   find missing, edited or duplicated installs, and
+                                     settings of yours that an update left behind
   fascari-skills hook add|remove [options]
                                      run go-gates each time the agent is about to
                                      stop (claude, opencode). 'update' refreshes it
@@ -106,10 +109,11 @@ export async function run(argv, io = defaultIo()) {
   const ctx = context({ home: values.home, cwd: values.cwd });
   const catalog = loadCatalog();
   const show = tilde(ctx.home);
+  const settings = () => (scope === 'user' ? staleSettings({ home: ctx.home, catalog, sourceRoot: SOURCE_ROOT }) : []);
 
   if (command === 'list') return list({ values, scope, ctx, catalog, io, show });
   if (command === 'doctor') {
-    const findings = doctor({ scope }, ctx);
+    const findings = [...doctor({ scope }, ctx), ...settings()];
     if (findings.length === 0) {
       io.out('doctor: no problems found');
       return 0;
@@ -165,6 +169,7 @@ export async function run(argv, io = defaultIo()) {
       const hooked = providers.filter((p) => HOOK_PROVIDERS.includes(p));
       const refreshed = applyHook({ action: 'update', providers: hooked, scope: finalScope, dryRun: common.dryRun }, ctx);
       printHooks(io, refreshed.filter((row) => !row.action.endsWith('absent')), show);
+      settings().forEach((f) => io.out(`warning: ${f}`));
       return 0;
     }
     const { results, skipped } = applyRemove({ ...common, names: splitList(values.skill) }, ctx);
