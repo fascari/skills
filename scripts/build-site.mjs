@@ -47,6 +47,7 @@ function page({ title, depth, body, mermaid = false }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
+<link rel="icon" type="image/svg+xml" href="${up}favicon.svg">
 <link rel="stylesheet" href="${up}style.css">
 </head>
 <body>
@@ -186,6 +187,6 @@ writeFileSync(join(OUT, 'index.html'), indexPage(catalog));
 writeFileSync(join(OUT, 'flow.html'), flowPage(md, catalog));
 writeFileSync(join(OUT, 'sources.html'), sourcesPage(md, catalog));
 skillPages(catalog, md);
-cpSync(join(ROOT, 'site-assets', 'style.css'), join(OUT, 'style.css'));
+cpSync(join(ROOT, 'site-assets'), OUT, { recursive: true });
 writeFileSync(join(OUT, '.nojekyll'), '');
 console.log(`site: ${catalog.skills.length} skills written to ${relative(process.cwd(), OUT) || '.'}`);
