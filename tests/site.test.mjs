@@ -24,4 +24,18 @@ describe('documentation site', () => {
     assert.ok(index.includes('rel="icon" type="image/svg+xml" href="favicon.svg"'));
     assert.ok(skill.includes('href="../../favicon.svg"'));
   });
+
+  it('copies every local image a page shows', () => {
+    const flow = readFileSync(join(out, 'flow.html'), 'utf8');
+    const images = [...flow.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(images.length > 0);
+    for (const image of images) assert.ok(existsSync(join(out, image)), `${image} is missing`);
+  });
+
+  it('lists on the sources page what the skills cite', () => {
+    const sources = readFileSync(join(out, 'sources.html'), 'utf8');
+    assert.match(sources, /Martin Fowler/);
+    assert.match(sources, /skills\/go-style\/index\.html/);
+    assert.match(sources, /Apache 2\.0/);
+  });
 });

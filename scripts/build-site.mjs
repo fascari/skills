@@ -18,14 +18,12 @@ const GROUPS = [
 const escape = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// Markdown to HTML. Mermaid fences become diagrams, and links to sibling
-// Markdown files point at their generated pages.
+// Markdown to HTML. Links to sibling Markdown files point at their generated pages.
 function markdown() {
   const md = new Marked();
   md.use({
     renderer: {
-      code({ text, lang }) {
-        if (lang === 'mermaid') return `<pre class="mermaid">${escape(text)}</pre>\n`;
+      code({ text }) {
         return `<pre><code>${escape(text)}</code></pre>\n`;
       },
       link({ href, tokens }) {
@@ -39,7 +37,7 @@ function markdown() {
   return md;
 }
 
-function page({ title, depth, body, mermaid = false }) {
+function page({ title, depth, body }) {
   const up = '../'.repeat(depth);
   return `<!doctype html>
 <html lang="en">
@@ -59,7 +57,6 @@ function page({ title, depth, body, mermaid = false }) {
 ${body}
 </main>
 <footer class="wrap"><p><a href="${up}sources.html">Sources and credits</a> · Generated from <a href="${REPO}">fascari/skills</a> · MIT licensed</p></footer>
-${mermaid ? `<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'; mermaid.initialize({ startOnLoad: true, theme: 'dark', themeVariables: { fontSize: '18px' }, flowchart: { useMaxWidth: true } });</script>` : ''}
 </body>
 </html>
 `;
@@ -115,7 +112,7 @@ function indexPage(catalog) {
 ${sections}
 <section class="built-on">
 <h2>Built on published work</h2>
-<p>Every rule paraphrases a published source: books by John Ousterhout, Robert C. Martin, Eric Evans, Kent Beck and Vladimir Khorikov, the Google and Uber Go style guides, Effective Go, and the task flow of Matt Pocock's skills. Each skill page ends with the works it draws on.</p>
+<p>The skills draw on books, style guides and the work of other engineers, and cite them at the end.</p>
 <a class="button" href="sources.html">See all sources</a>
 </section>`,
   });
@@ -133,7 +130,6 @@ function skillPages(catalog, md) {
       page({
         title: `${skill.name} | skills`,
         depth: 2,
-        mermaid: body.includes('```mermaid'),
         body: `<p class="crumbs"><a href="../../index.html#skills">Skills</a> / ${escape(skill.name)}</p>
 <div class="badges">${badge(skill)}</div>
 <p class="lead">${escape(skill.description)}</p>
@@ -170,12 +166,25 @@ function linkSkills(html, catalog, up) {
 
 function flowPage(md, catalog) {
   const text = readFileSync(join(ROOT, 'docs', 'flow.md'), 'utf8');
-  return page({ title: 'Task flow | skills', depth: 0, mermaid: true, body: `<article>${linkSkills(md.parse(text), catalog, '')}</article>` });
+  return page({ title: 'Task flow | skills', depth: 0, body: `<article>${linkSkills(md.parse(text), catalog, '')}</article>` });
 }
 
-// Every source the skills draw on, from ATTRIBUTION.md.
+function sourceLines(file) {
+  return readFileSync(file, 'utf8').split('\n').filter((line) => /^Sources?:/.test(line)).map((line) => line.replace(/^Sources?:\s*/, '').replace(/^[a-z]/, (c) => c.toUpperCase()));
+}
+
+// Every source the skills cite, read from the skills so the page cannot drift from them.
 function sourcesPage(md, catalog) {
-  const text = readFileSync(join(ROOT, 'ATTRIBUTION.md'), 'utf8');
+  const sections = GROUPS.map((group) => {
+    const rows = catalog.skills.filter((s) => s.group === group.id).flatMap((skill) => {
+      const lines = listFiles(join(ROOT, skill.path)).filter((f) => f.endsWith('.md')).sort().flatMap(sourceLines);
+      return lines.length > 0 ? [`- \`${skill.name}\`: ${lines.join(' ')}`] : [];
+    });
+    return `## ${group.title}\n\n${rows.join('\n')}`;
+  });
+  const attribution = readFileSync(join(ROOT, 'ATTRIBUTION.md'), 'utf8');
+  const licenses = attribution.slice(attribution.indexOf('These works carry'));
+  const text = `# Sources\n\nThe skills paraphrase published work and copy no passage.\n\n${sections.join('\n\n')}\n\n## Licenses\n\n${licenses}`;
   return page({ title: 'Sources | skills', depth: 0, body: `<article>${linkSkills(md.parse(text), catalog, '')}</article>` });
 }
 
@@ -188,5 +197,6 @@ writeFileSync(join(OUT, 'flow.html'), flowPage(md, catalog));
 writeFileSync(join(OUT, 'sources.html'), sourcesPage(md, catalog));
 skillPages(catalog, md);
 cpSync(join(ROOT, 'site-assets'), OUT, { recursive: true });
+cpSync(join(ROOT, 'docs', 'images'), join(OUT, 'images'), { recursive: true });
 writeFileSync(join(OUT, '.nojekyll'), '');
 console.log(`site: ${catalog.skills.length} skills written to ${relative(process.cwd(), OUT) || '.'}`);

@@ -43,31 +43,11 @@ Before starting a workflow, the agent checks the saved settings its skills depen
 
 The same rule applies to other required settings. Reuse them across sessions and branches, and change them only when requested or when they no longer apply. Work that requires none of these settings can start immediately.
 
-### You invoke
+### All skills
 
-| Skill | Use it when |
-|---|---|
-| `which-skill` | you are not sure where to start |
-| `clarify-task` | the behavior of a ticket is still open |
-| `plan-delivery` | the work holds several behaviors, or spans repositories |
-| `implement-task` | the ticket is clear and you want it built and checked |
-| `committing-changes` | the changes are ready to be grouped into commits |
-| `creating-pull-request` | the branch is ready for review |
-| `setup-tracker` | once per repository, to choose where specs and issues live |
-| `save-memory` | you want something remembered across sessions |
+[Browse them on the site](https://felipeascari.dev/skills/#skills), which is built from the skills themselves, or run `npx github:fascari/skills list`.
 
-### The agent loads
-
-| Skill | When the task fits |
-|---|---|
-| `verify-change` | a change needs to be run, because tests cannot show its behavior |
-| `review-change` | a diff, branch or pull request needs a review |
-| `codebase-design` | you design a module or interface |
-| `remove-ai-tells` | a text needs cleaning before it is published |
-
-### Language sets
-
-Go is the first language with its own skills and setup. See [the Go guide](docs/go.md).
+Go is the first language with its own set. The agent loads the Go skills when the work fits, and in a repository that is not Go none of them apply. `go-service-architecture`, a layered service layout, is opt-in: install it with `--skill go-service-architecture`.
 
 ## Evals
 
